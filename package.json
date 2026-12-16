@@ -1,0 +1,9 @@
+{
+  "name": "gold-vs-purple",
+  "private": true,
+  "version": "1.0.0",
+  "license": "GPL-3.0-or-later",
+  "scripts": { "build": "node scripts/copy-engine.js" },
+  "engines": { "node": "22.x" },
+  "dependencies": { "chess.js": "1.4.0", "stockfish": "19.0.1" }
+}
