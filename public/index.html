@@ -365,7 +365,37 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 #cab .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #cab.zoom .flash{animation:cFl 1.3s forwards}
 @keyframes cFl{0%,70%{opacity:0}85%{opacity:1}100%{opacity:0}}
+
+/* ---------- CUTSCENES ---------- */
+#cut{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:rgba(8,2,15,.55);backdrop-filter:blur(3px) saturate(.8);-webkit-backdrop-filter:blur(3px) saturate(.8)}
+#cut.on{display:block}
+#cut .lb{position:absolute;left:0;right:0;height:13vh;background:#000;z-index:3;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+#cut .lb.t{top:0;transform:translateY(-100%)}#cut .lb.b{bottom:0;transform:translateY(100%)}
+#cut.in .lb{transform:none}
+#cut .skip{position:absolute;right:14px;top:calc(13vh - 38px);z-index:5;font:400 9px var(--px);color:#b9a4d8;background:none;border:2px solid #b9a4d8;padding:7px 9px;cursor:pointer}
+#cut .por{position:absolute;bottom:13vh;width:min(48vw,230px);aspect-ratio:1;z-index:2;transition:transform .45s cubic-bezier(.2,1.3,.4,1),filter .3s}
+#cut .por svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 #000)}
+#cut .por.l{left:-2vw;transform:translateX(-120%)}#cut .por.r{right:-2vw;transform:translateX(120%) scaleX(-1)}
+#cut .por.l.show{transform:none}#cut .por.r.show{transform:scaleX(-1)}
+#cut .por.dim{filter:brightness(.4) grayscale(.6)}
+#cut .por.talk svg{animation:cTalk .18s steps(1) infinite}
+@keyframes cTalk{50%{transform:translateY(-3px)}}
+#cut .box{position:absolute;left:12px;right:12px;bottom:calc(13vh + min(48vw,230px) - 30px);z-index:4;background:#0b0316;border:4px solid var(--bc,#ffc42e);box-shadow:6px 6px 0 #000,0 0 22px color-mix(in srgb,var(--bc,#ffc42e) 45%,transparent);padding:14px 14px 18px;opacity:0;transform:translateY(10px);transition:.2s}
+#cut .box.show{opacity:1;transform:none}
+#cut .box .nm{position:absolute;top:-14px;left:12px;font:400 9px var(--px);color:#000;background:var(--bc,#ffc42e);padding:5px 8px;box-shadow:3px 3px 0 #000}
+#cut .box.r .nm{left:auto;right:12px}
+#cut .box p{margin:4px 0 0;font:400 25px/1.15 var(--vt,'VT323',monospace);color:#fff;min-height:58px}
+#cut .box .nx{position:absolute;right:10px;bottom:4px;font:400 9px var(--px);color:var(--bc,#ffc42e);animation:eBl .8s steps(1) infinite}
+#cut .card{position:absolute;inset:13vh 0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:4;text-align:center}
+#cut .card.show{display:flex}
+#cut .card h3{margin:0;font:italic 400 clamp(48px,15vw,84px)/1 var(--hv);background:linear-gradient(180deg,#fff3a0,#ffc42e 45%,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #000) drop-shadow(-2px -2px 0 #000);transform:skewX(-6deg);animation:eIn .55s cubic-bezier(.2,1.6,.4,1) both}
+#cut .card.red h3{background-image:linear-gradient(180deg,#ffb3c8,#ff2a6d 50%,#8a0b3a)}
+#cut .card span{font:400 10px var(--px);color:#000;background:#ffc42e;padding:7px 12px;transform:skewX(-12deg);box-shadow:4px 4px 0 #000;animation:eIn .5s .2s both}
+#cut .card.red span{background:#ff2a6d;color:#fff}
+#cut .sl{position:absolute;left:-10%;right:-10%;height:6px;background:rgba(255,255,255,.7);z-index:1;animation:cSl .7s linear infinite}
+@keyframes cSl{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 </style>
+<div id="cut" aria-live="polite"><div class="lb t"></div><div class="lb b"></div><button class="skip" id="cutSkip">SKIP ▶▶</button><div class="por l" id="cutL"></div><div class="por r" id="cutR"></div><div class="box" id="cutBox"><span class="nm" id="cutNm"></span><p id="cutTx"></p><span class="nx">▼</span></div><div class="card" id="cutCard"><h3 id="cutH"></h3><span id="cutS"></span></div></div>
 <div class="ov" id="end"><div class="card"><div class="top"><span id="eRnd">ROUND 1 · RESULT</span><span id="eLv">LV 2</span></div><h2 id="eT">K.O.!</h2><div class="band" id="eP">YOU WIN BY CHECKMATE</div><div class="duel"><div class="fr" id="eF1"><div class="bx"><img id="eI1" alt=""></div><span>YOU</span></div><div class="vs">VS</div><div class="fr" id="eF2"><div class="bx"><img id="eI2" alt=""></div><span>MAT-BOT</span></div></div><div class="grid"><div class="rank" id="eRk">RANK<b id="eR">B</b></div><div><div class="box"><div class="lab"><span id="eSl">ACCURACY</span><span id="eS">0%</span></div><div class="seg" id="eSeg"></div></div><div class="tri"><div class="box"><div class="lab">MOVES</div><b id="eM">0</b></div><div class="box"><div class="lab">!!</div><b id="eB">0</b></div><div class="box"><div class="lab">??</div><b id="eBl">0</b></div></div></div></div><div class="book" id="eBk"><span>BOOK</span><em id="eOp" style="font-style:normal"></em></div><div class="cont" id="eCo"><span>CONTINUE?</span><b id="eCn">9</b></div><button class="btn" id="eRe">REMATCH</button><button class="btn" id="eNew">OTHER COLOR OR LEVEL</button></div></div><button class="btn" id="eRe">REMATCH</button><button class="btn" id="eNew">OTHER COLOR OR LEVEL</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
@@ -709,7 +739,7 @@ function miniEvents(mv,who){const me=who==='me',H=hist,n=H.length,ev=[];const on
  const lead=mat(pc)-mat(op);if(me&&lead>=500&&!domOn){domOn=true;ev.push(['DOMINATION',()=>setScene('gold',7000)])}
  if(ev.length){const [t,fx]=ev[0];setTimeout(()=>{if(over)return;callout(t,'low',t.replace(/[!?x0-9]/g,'').toLowerCase(),undefined,50,()=>{if(fx)fx();SFX.sel&&SFX.sel()})},MOVE_MS*.8)}}
 function play(m,who){const mv=g.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(!mv)return null;hist.push(mv);if(mv.captured)capt[mv.color].push(mv.captured);
- last={from:mv.from,to:mv.to,c:mv.color,badge:null};sel=null;hintSq=null;render();mv.slot=openSlot(MOVE_MS+80,who==='me'?2200:1900);onMoveFX(mv,who);musMood();chkOpen();for(const[t,c,v]of analyse(mv))callout(t,c,v);try{miniEvents(mv,who)}catch(e){}if(who==='bot')turnT=performance.now();return mv}
+ last={from:mv.from,to:mv.to,c:mv.color,badge:null};sel=null;hintSq=null;render();mv.slot=openSlot(MOVE_MS+80,who==='me'?2200:1900);onMoveFX(mv,who);musMood();chkOpen();for(const[t,c,v]of analyse(mv))callout(t,c,v);try{miniEvents(mv,who)}catch(e){}if(who==='bot'){turnT=performance.now();if(mv.captured==='q'&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;setTimeout(()=>{if(!over)cutQueen()},MOVE_MS+1500)}else{try{if(!fired.cutD&&mat(pc)-mat(pc==='w'?'b':'w')<=-400&&!g.game_over()){fired.cutD=1;setTimeout(()=>{if(!over)cutDown()},MOVE_MS+1500)}}catch(e){}}}return mv}
 /* ---------- BACKEND (Vercel + Supabase): Stockfish 19 + zetbeoordeling van schaakroute ---------- */
 let gid=null,lastLoss=0,lastUci=null,myMoves=[],pendingBot=Promise.resolve(),apiDown=0;
 async function api(path,body,ms=7000){if(apiDown>=2&&path==='/api/classify')return null;try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;apiDown=0;return await r.json()}catch(e){apiDown++;return null}}
@@ -765,6 +795,30 @@ function end(){let r=null;if(g.in_checkmate())r=g.turn()===pc?'lose':'win';else 
  if(r==='win'){setTimeout(()=>{$('#frame').classList.add('zoom');callout('NO ESCAPE','fire','No escape!');setTimeout(()=>{impact();SFX.ko();flashC('#ff3b3b');lines();callout('CHECKMATE.','red','Checkmate!');beam(last.from,kingSq(g.turn()),'#ff3b3b',1,.1);boom(kingSq(g.turn()),'#ff3b3b');confetti(80)},1100);setTimeout(()=>{$('#frame').classList.remove('zoom');fin()},3400)},400)}
  else if(r==='lose'){setTimeout(()=>{SFX.ko();impact();callout('CHECKMATE.','pur','Checkmate. The engine wins.');dlg('GAME OVER','MAT-BOT WINS THIS ROUND',true);setTimeout(fin,2200)},400)}
  else{callout('DRAW','', 'Draw!');setTimeout(fin,1600)}return true}
+
+/* ---------- CUTSCENES: korte filmpjes tussen en tijdens rondes ---------- */
+let cutOn=false,cutQ=null;
+function playCut(steps,done){if(cutOn)return;cutOn=true;const C=$('#cut'),L=$('#cutL'),R=$('#cutR'),box=$('#cutBox'),card=$('#cutCard');
+ const meW=pc==='w';L.innerHTML=portrait({...(meW?ME:MEb),bg:'none'});R.innerHTML=portrait({...(meW?BOT:BOTg),bg:'none'});
+ L.className='por l';R.className='por r';box.className='box';card.className='card';C.classList.add('on');requestAnimationFrame(()=>C.classList.add('in'));
+ musDuck(true);let i=-1,typ=null,auto=null,typing=false;
+ const fin=()=>{clearInterval(typ);clearTimeout(auto);C.classList.remove('in');box.classList.remove('show');card.classList.remove('show');L.classList.remove('show');R.classList.remove('show');setTimeout(()=>{C.classList.remove('on');cutOn=false;musDuck(false);done&&done()},420)};
+ const next=()=>{clearInterval(typ);clearTimeout(auto);
+  if(typing){typing=false;$('#cutTx').textContent=steps[i].text;L.classList.remove('talk');R.classList.remove('talk');auto=setTimeout(next,1700);return}
+  i++;if(i>=steps.length)return fin();const st=steps[i];
+  if(st.card){box.classList.remove('show');L.classList.remove('show');R.classList.remove('show');card.className='card show'+(st.red?' red':'');$('#cutH').textContent=st.card;$('#cutS').textContent=st.sub||'';$('#cutS').style.display=st.sub?'':'none';
+   try{SFX.boom();if(st.say)say(st.say)}catch(e){}auto=setTimeout(next,st.ms||1500);return}
+  card.classList.remove('show');const me=st.who==='me',P=me?L:R,O=me?R:L;P.classList.add('show');P.classList.remove('dim');if(O.classList.contains('show'))O.classList.add('dim');
+  box.className='box show'+(me?'':' r');box.style.setProperty('--bc',me?(pc==='w'?'#ffc42e':'#a259ff'):(pc==='w'?'#a259ff':'#ffc42e'));$('#cutNm').textContent=me?'YOU':'MAT-BOT';
+  const t=st.text;let k=0;typing=true;$('#cutTx').textContent='';P.classList.add('talk');
+  typ=setInterval(()=>{k++;$('#cutTx').textContent=t.slice(0,k);if(k%2&&ST.sound)SFX.tick();if(k>=t.length){clearInterval(typ);typing=false;P.classList.remove('talk');auto=setTimeout(next,st.ms||1600)}},28)};
+ C.onclick=e=>{if(e.target.id==='cutSkip')return;next()};$('#cutSkip').onclick=e=>{e.stopPropagation();fin()};
+ setTimeout(next,380)}
+const TAUNT=['I have calculated 14 million ways to beat you.','Your king looks lonely already.','Insert coin. Lose coin.','I do not blunder. I do not sleep.','Round {n}? I stopped counting at round 1.'];
+const REPLY=['Less talking, more blundering, Mat-Bot.','I brought snacks and a plan.','Big words for a toaster.','Watch the queen. Watch it closely.','My grandma plays faster than you think.'];
+function cutIntro(done){const n=ST.games+1;playCut([{card:'A CHALLENGER APPEARS',sub:'MAT-BOT · LV '+ST.lv,ms:1500},{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}],done)}
+function cutQueen(){playCut([{card:'OH NO!',sub:'MY QUEEN!',red:1,ms:1300},{who:'me',text:rnd(['My queen! I needed that queen!','That was not part of the plan.','Okay. Okay. Deep breath.'])},{who:'bot',text:rnd(['She is mine now.','Thank you for the gift.','Queenless and clueless.'])}])}
+function cutDown(){playCut([{card:'FOUR PAWNS DOWN…',sub:'CONTINUE?',red:1,ms:1500},{who:'bot',text:'Resign now and save us both some time.'},{who:'me',text:rnd(['Never. Comebacks start here.','Continue. Obviously.'])}])}
 function newGame(){dropSlot();if(ST.sound&&ST.music&&ac)musPlay('fight');opFam=null;opVar=null;opLastCall=-9;{const el=$('#opn');if(el){el.classList.remove('on');el.textContent=''}}fired={};kingWalks=0;fastN=0;worstEv=0;endgameOn=false;domOn=false;baseScene='sunset';scene='sunset';sceneUntil=0;turnT=performance.now();gid=null;lastLoss=0;lastUci=null;myMoves=[];pendingBot=Promise.resolve();api('/api/game',{action:'start',color:ST.col,level:ST.lv},4000).then(r=>{if(r&&r.id)gid=r.id});g=new Chess();sel=last=ko=hintSq=null;busy=over=false;cracks=new Set();evW=0;sacs=0;brills=0;shownOp={};capt={w:[],b:[]};hist=[];FXS=[];pc=ST.col;
  $('#pf1').innerHTML=portrait(pc==='w'?ME:MEb);$('#pf2').innerHTML=portrait(pc==='w'?BOT:BOTg);$('#nm1').textContent='YOU';$('#nm2').textContent='MAT-BOT';
  $('#end').classList.remove('on');render();fxSize();
@@ -787,8 +841,8 @@ function showVS(){const V=$('#vs');try{SFX.vs();setTimeout(()=>say('Challenger v
  if(!V.classList.contains('on')){V.classList.add('on')}else{for(const e of V.querySelectorAll('.por,.vsb,.lab,.streak')){e.style.animation='none';void e.offsetWidth;e.style.animation=''}}}
 $('#sCol').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.col=b.dataset.v;save();SFX.sel();showVS()};
 $('#sLv').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.lv=+b.dataset.v;save();SFX.sel();showVS()};
-$('#fight').onclick=()=>{A();$('#vs').classList.remove('on');musPlay('fight');newGame()};
-$('#board').addEventListener('click',e=>{const b=e.target.closest('.sq');if(!b||busy||over)return;if(g.turn()!==pc)return;const sq=b.dataset.s,p=g.get(sq);
+$('#fight').onclick=()=>{A();$('#vs').classList.remove('on');musPlay('fight');cutIntro(()=>newGame())};
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.sq');if(!b||busy||over||cutOn)return;if(g.turn()!==pc)return;const sq=b.dataset.s,p=g.get(sq);
  if(p&&p.color===pc){sel=sel===sq?null:sq;SFX.sel();render();return}if(!sel)return;
  const m=g.moves({square:sel,verbose:true}).find(x=>x.to===sq);if(!m){sel=null;render();return}playerMove(m)});
 $('#bNew').onclick=()=>{if(busy)return;speechSynthesis&&speechSynthesis.cancel();showVS()};
