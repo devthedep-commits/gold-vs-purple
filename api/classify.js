@@ -12,7 +12,7 @@ async function cachedEval(fen) {
   const hit = await db.getEval(epd, DEPTH)
   if (hit && typeof hit === 'object' && (hit.cp !== undefined || hit.mate !== undefined)) return { ...hit, cached: true }
   const e = await evalPosition(fen)
-  db.putEval(epd, DEPTH, e)
+  await db.putEval(epd, DEPTH, e) // wachten: na het antwoord bevriest Vercel de functie
   return e
 }
 
@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
       book: !!b.book,
     })
     const out = { ...r, evalAfter: { cp: afterEval.cp, mate: afterEval.mate }, depth: DEPTH, ms: Date.now() - t0, engine: 'Stockfish 19 lite' }
-    if (b.gameId && Number.isInteger(b.ply)) db.logMove(b.gameId, b.ply, { san: r.san, uci, side: r.side, cls: r.cls, loss: r.loss, accuracy: r.accuracy, best_san: r.bestSan || null, missed_brilliant: r.missedBrilliant, by: b.by === 'bot' ? 'bot' : 'me' })
+    if (b.gameId && Number.isInteger(b.ply)) await db.logMove(b.gameId, b.ply, { san: r.san, uci, side: r.side, cls: r.cls, loss: r.loss, accuracy: r.accuracy, best_san: r.bestSan || null, missed_brilliant: r.missedBrilliant, by: b.by === 'bot' ? 'bot' : 'me' })
     return send(res, 200, out)
   } catch (e) {
     console.error(e)
