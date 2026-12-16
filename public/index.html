@@ -434,7 +434,7 @@ const rain=Array.from({length:70},()=>[Math.random()*BW,Math.random()*BH]),ember
 function setScene(k,ms){if(!SCN[k])return;if(ms&&k!==scene)try{SFX.whoosh()}catch(e){}scene=k;sceneUntil=ms?performance.now()+ms:0;if(!ms)baseScene=k;try{flashC(k==='storm'?'#cfd8ff':k==='inferno'?'#ff5a00':k==='neon'?'#3ad8ff':k==='gold'?'#ffd23f':'#000')}catch(e){}}
 /* achtergrond: statische lagen 1x per scène gecachet, vloer per frame-stap gecachet, deeltjes op tijd (dt) i.p.v. per frame */
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const BGC={},FLN=64;let bgLast=0;
+const BGC={},FLN=96;let bgLast=0;
 function bgCache(k){if(BGC[k])return BGC[k];const S=SCN[k];
  const sky=mkC(BW,HZ),c=sky.getContext('2d');S.sky.forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,Math.floor(i*HZ/S.sky.length),BW,Math.ceil(HZ/S.sky.length)+1)});
  const fg=mkC(BW,HZ),f=fg.getContext('2d');
@@ -445,9 +445,9 @@ function bgCache(k){if(BGC[k])return BGC[k];const S=SCN[k];
  h.fillStyle=S.city;[[16,9],[60,11],[122,10],[166,8]].forEach(([x,r])=>{h.beginPath();h.arc(x,HZ-14,r,Math.PI,0);h.fill();h.fillRect(x-r,HZ-14,r*2,14);h.fillRect(x-1,HZ-14-r-6,2,6);h.fillRect(x-r-3,HZ-22,2,22);h.fillRect(x+r+1,HZ-22,2,22)});
  [[36,30],[96,36],[146,26]].forEach(([x,y])=>{h.fillRect(x,HZ-y,2,y);for(let k=-3;k<=3;k++)h.fillRect(x+k*2,HZ-y+Math.abs(k),3,2)});
  return BGC[k]={sky,fg,hill,floor:new Array(FLN)}}
-function floorFrame(k,i){const C=bgCache(k);if(C.floor[i])return C.floor[i];const S=SCN[k],H=BH-HZ,cv=mkC(BW,H),c=cv.getContext('2d');c.translate(0,-HZ);const off=i/FLN;
+function floorFrame(k,i){const C=bgCache(k);if(C.floor[i])return C.floor[i];const S=SCN[k],H=BH-HZ,cv=mkC(BW,H),c=cv.getContext('2d');c.translate(0,-HZ);const off=i/FLN*2;
  c.fillStyle='#0b0306';c.fillRect(0,HZ,BW,H);
- for(let r=-1;r<30;r++){const d0=.55+(r-off)*.45,d1=.55+(r+1-off)*.45;if(d0<=.1)continue;const y0=Math.min(BH,HZ+H*.55/d0),y1=HZ+H*.55/d1;
+ for(let r=-2;r<31;r++){const d0=.55+(r-off)*.45,d1=.55+(r+1-off)*.45;if(d0<=.1)continue;const y0=Math.min(BH,HZ+H*.55/d0),y1=HZ+H*.55/d1;
   for(let q=-16;q<16;q++){if(((q+r)%2+2)%2&&!S.grid)continue;c.fillStyle=S.grid?(((q+r)%2+2)%2?'#0b0016':S.tile):S.tile;c.beginPath();c.moveTo(BW/2+q*26/d0,y0);c.lineTo(BW/2+(q+1)*26/d0,y0);c.lineTo(BW/2+(q+1)*26/d1,y1);c.lineTo(BW/2+q*26/d1,y1);c.fill();
    if(S.grid){c.strokeStyle=S.grid;c.globalAlpha=.6;c.lineWidth=.6;c.stroke();c.globalAlpha=1}}}
  const gr=c.createLinearGradient(0,HZ,0,HZ+60);gr.addColorStop(0,S.glow);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,HZ,BW,60);
@@ -464,7 +464,7 @@ function drawBG(t){const dt=Math.min(.05,bgLast?(t-bgLast)/1000:.016),sp=dt*60;b
  if(amb.blimp){const k=(t-amb.blimp.t0)/16000;if(k>1)amb.blimp=null;else{const x=Math.round((BW+60)*(1-k)-40),y=Math.round(HZ*.42+Math.sin(t/600)*2);bx.fillStyle='#c9c9d6';bx.fillRect(x,y,26,8);bx.fillRect(x+2,y-1,22,10);bx.fillStyle='#ff2a6d';bx.fillRect(x+26,y+2,3,4);bx.fillStyle='#14041e';bx.fillRect(x+9,y+9,8,3);bx.fillStyle='#ffc42e';bx.font='5px monospace';bx.fillText('ARCADE MATE',x+31,y+6)}}
  bx.drawImage(C.hill,0,0);
  [[26,HZ-10],[66,HZ-12],[128,HZ-11],[104,HZ-9]].forEach(([x,y],i)=>{bx.fillStyle=scene==='night'?(Math.sin(t/400+i)>0?'#9fd0ff':'#3a5cff'):(Math.sin(t/260+i*2)>0?'#ffb347':'#ff7a00');bx.fillRect(x,y,2,2)});
- const off=(t/(scene==='neon'?700:1400))%1;bx.drawImage(floorFrame(scene,Math.floor(off*FLN)%FLN),0,HZ);
+ const off=((t/(scene==='neon'?700:1400))%2)/2;bx.drawImage(floorFrame(scene,Math.floor(off*FLN)%FLN),0,HZ);
  if(S.fx==='rain'){bx.fillStyle='rgba(170,190,255,.55)';for(const d of rain){d[1]+=4*sp;d[0]-=1.2*sp;if(d[1]>BH){d[1]=-4;d[0]=Math.random()*BW+30}bx.fillRect(d[0]|0,d[1]|0,1,3)}
   if(t>nextBolt){nextBolt=t+1800+Math.random()*2600;amb.flash=t;if(ST.sound&&!document.hidden&&!over)SFX.thunder()}if(amb.flash&&t-amb.flash<110){bx.fillStyle='rgba(230,235,255,.55)';bx.fillRect(0,0,BW,HZ);bx.fillStyle='#fff';let x=40+((amb.flash*7)%100),y=0;while(y<HZ-12){const nx=x+((y*13)%7)-3;bx.fillRect(nx,y,2,6);x=nx;y+=6}}}
  if(S.fx==='embers'){for(const e of embers){e[1]-=(.6+e[2])*sp;e[0]+=Math.sin(t/300+e[2]*9)*.3*sp;if(e[1]<0){e[1]=BH;e[0]=Math.random()*BW}bx.fillStyle=e[2]>.5?'#ffd23f':'#ff5a00';bx.fillRect(e[0]|0,e[1]|0,1+(e[2]>.8),1+(e[2]>.8))}}
