@@ -1,0 +1,57 @@
+# Gold vs Purple — arcade chess
+
+Arcade-schaakspel in retro-vechtspelstijl (inspiratie: arcadematechess.com, TikTok "arcade chess"-video's).
+Speler (goud, wit) tegen Mat-Bot (paars, zwart). Live: https://gold-vs-purple.vercel.app
+
+## Werkafspraken
+- Communiceer in het Nederlands met de eigenaar: direct, kort, geen AI-taal.
+- **Alle tekst in de game is Engels** (callouts, knoppen, voice lines).
+- Bouw een nieuw visueel onderdeel eerst als ontwerp (de eigenaar kiest uit varianten in het Claude Design-canvas
+  "Gold vs Purple – screens", borden 1–26), daarna pas in de game. Vraag bij twijfel.
+- Commit en push naar `main` pas als de eigenaar dat wil; daarna live checken.
+
+## Structuur
+- `public/index.html` — de hele game, één bestand (~1000 regels, HTML+CSS+JS, chess.js 0.10.3 via cdnjs).
+  Het script staat in een block scope `{ ... }`; variabelen zijn dus niet globaal. Voor tests met Playwright:
+  maak een kopie en zet vlak voor de sluitende `}` iets als `window.__x={...}` om interne functies te bereiken.
+- `public/audio/*.mp3` — 101 bestanden, gemaakt met ElevenLabs (stem "Arcade Announcer", Eleven v4):
+  `op_*` openingsnamen (25), `sfx_*` effecten (27), `vo_*` voice lines (49).
+- `api/` — Vercel-functions: `classify` (Stockfish 19 lite + regels uit schaakroute → brilliant/great/best/…/blunder),
+  `game` (start/einde partij, opslag in Supabase), `health`. Zie README.md.
+- `lib/` — engine, evaluatie, classificatie (GPL, uit schaakroute `src/lib/review.ts`), Supabase-client.
+- `db/schema.sql` — Supabase-tabellen `gvp_evals`, `gvp_games`, `gvp_moves` (RLS dicht, alleen via `gvp_*`-functies).
+- `tools/attack-frames/` — render-script voor stilstaande frames van de aanvalsscènes (zie onder).
+
+## Deploy
+Vercel-project `gold-vs-purple` (team `team_UjsaEG1kQksobdRLBYROmmgQ`), build `npm run build`
+(kopieert de Stockfish-engine naar `public/engine/`), output `public/`. Push naar `main` = production deploy;
+start anders handmatig een deploy vanuit `main`. Env: `SUPABASE_URL`, `SUPABASE_KEY`.
+De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug op gold-vs-purple.vercel.app).
+
+## Belangrijke systemen in index.html
+- **Callouts: één per zet.** `openSlot/closeSlot/flushSlot/dropSlot` + prioriteitenmap `PRI`. `callout()` buffert
+  zolang een slot open is; late callouts worden gedropt (`spent`). Backend GREAT MOVE = 90, heuristisch = 65.
+- **Achtergrond:** `SCN` (sunset/storm/night/inferno/neon/gold), `bgCache(scene)` gecachete lagen,
+  `floorFrame(k,i)` met `FLN=96` en een periode van 2 rijen (anders springt het schaakbordpatroon bij de loop).
+- **Audio:** `audPreload`, `playBuf`, `SFXF`-map (buffer of synth-fallback), `VO`-map van genormaliseerde tekst
+  naar bestand, `say()` → wachtrij `voQ` met ducking; `sayFile` wacht tot 2,5 s op de buffer, geen TTS-fallback.
+- **Muziek:** chiptune-sequencer, tracks `TR.cab/fight/tension`; `musPlay`, `musStop`, `musMood`, `musDuck`, `musSting`.
+- **Eindscherm (variant A):** `#end` met ids eRnd, eT, eP, eF1/eF2, eRk (rang S≥90 A≥80 B≥70 C≥55 D), eS, eM, eB…
+  Knop "NEXT ROUND"/"REMATCH" zonder pijltje.
+- **Dialoog-cutscenes:** `playCut(steps,done)`, `cutIntro` (A CHALLENGER APPEARS), `cutQueen`, `cutDown`;
+  elk max 1× per partij (`fired.cutQ`, `fired.cutD`).
+- **Aanvalsscènes:** `<canvas id="cs">`, `playCS({att:{t,c},vic:{t,c},hits,ko},done)`, `csIdle()`, `csN`.
+  Max **3 per partij**: 2 via `csCapture(mv)` (damenslag of slag met schaak), 1 gereserveerd voor de matzet in
+  `end()` (60 HITS, K.O.!). Mat-Bot wacht met `await csIdle()`. Tikken = overslaan.
+  HITS-tiers: <10 COMBO, <25 HOT, <45 BLAZING, anders INFERNO. Hits per geslagen stuk: p 8, n/b 18, r 30, q 50.
+
+## Open werk (in deze volgorde, overleg eerst)
+1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
+   `o.att.t` in `playCS` (zelfde tijdlijn `T`, zelfde bouwstenen):
+   pion THUNDER RUSH (bestaat), loper PRISM BEAM, paard DRILL + AIR JUGGLE, toren TWISTER,
+   dame BLACK HOLE (ERASED!), koning OVERDRIVE STORM (ook de mat-finale met K.O.!), bonus ICE SHATTER bij en passant.
+   `tools/attack-frames/render.js` bevat al tekencode per aanval (stilstaand) om op voort te bouwen.
+2. Later, pas als de eigenaar het vraagt: replay van oude zetten + pijlen tekenen (één kleur; varianten E/F op bord 24),
+   features van arcadematechess (special mates, momentcallouts, match score, resign, beroemde partijen, Player 2),
+   boss ladder en Brilliant hunt (bord 'Ladder'/'Hunt').
+3. Extra voice lines (cutscene-teksten, "50 HITS!") maakt de eigenaar in ElevenLabs; tegoed vernieuwt 19 dec.
