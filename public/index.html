@@ -412,12 +412,12 @@ function voKey(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLow
 function voFiles(t){let k=voKey(t);if(/^round(one)?fight$|^roundonefight/.test(k)){const n=(ST.games||0)+1;return[n<=3?'vo_round_'+n:'vo_final_round']}
  if(VO[k])return[].concat(VO[k]);let best='';for(const key in VO)if(key.length>=8&&k.startsWith(key)&&key.length>best.length)best=key;return best?[].concat(VO[best]):null}
 function voNext(){if(!voQ.length){voBusy=false;return}voBusy=true;const n=voQ.shift();const src=playBuf(n,1);if(!src){voNext();return}src.onended=()=>setTimeout(voNext,60)}
-function sayFile(t){const f=voFiles(t);if(!f)return false;if(!f.every(n=>(AUD[n]||audLoad(n)).buf))return false;if(voQ.length>1)voQ=voQ.slice(-1);voQ.push(...f);if(!voBusy)voNext();return true}
+function sayFile(t){const f=voFiles(t);if(!f)return false;const os=f.map(n=>AUD[n]||audLoad(n));if(os.some(o=>o.bad))return false;if(!os.every(o=>o.buf)){const t0=performance.now();Promise.all(os.map(o=>o.p)).then(()=>{if(performance.now()-t0<2500&&os.every(o=>o.buf))sayFile(t)});return true}if(voQ.length>1)voQ=voQ.slice(-1);voQ.push(...f);if(!voBusy)voNext();return true}
 let musT=null,step=0;const BASS=[55,55,65.4,49,55,55,73.4,65.4],LEAD=[440,0,523,587,659,0,587,523,440,0,392,440,523,0,659,0];
 function music(on){clearInterval(musT);if(!on)return;musT=setInterval(()=>{if(!ST.sound||!ST.music||document.hidden)return;const b=BASS[(step>>2)%8];if(step%2===0)tone(b*2,.2,'triangle',.07);const l=LEAD[step%16];if(l&&step%2===0)tone(l,.11,'square',.018);if(step%4===2)noise(.035,.05,9000);step++},135)}
 let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^en/.test(x.lang)&&/Daniel|Alex|Fred|Arthur|Google UK English Male|Male/i.test(x.name))||v.find(x=>/^en/.test(x.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t){if(!ST.voice)return;if(sayFile(t))return;if(AUD.vo_fight&&AUD.vo_fight.buf)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=1.02;u.pitch=.5;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!ST.voice)return;if(sayFile(t))return;if(audPre)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=1.02;u.pitch=.5;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- BACKGROUND ---------- */
 const bgc=$('#bg'),bx=bgc.getContext('2d'),BW=180,BH=320,HZ=BH*.5;
