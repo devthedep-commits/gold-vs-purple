@@ -91,6 +91,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .tl u{position:absolute;right:-5px;bottom:-6px;min-width:13px;padding:2px 2px 1px;box-sizing:border-box;text-align:center;text-decoration:none;font:400 8px/1 var(--px);color:#000;background:var(--c2);border:1px solid #000;box-shadow:1px 1px 0 #000;z-index:1}
 .tl.z{border:1px dashed #3a2a5e;background:#0b0316;box-shadow:none}
 .tl.z img{opacity:.18;filter:grayscale(1) brightness(1.4)}
+@media (max-height:740px){.hp .sg{height:10px}.pcs{margin-top:0}.pc{gap:4px}.ph{min-height:16px}.ph b{font-size:16px}.tls{max-width:165px}.tl{max-width:29px}.tl u{font-size:7px;min-width:11px}}
 #mvn.p{animation:hp2 .3s steps(3)}
 @keyframes hp2{from{transform:scale(1.35)}}
 </style>
@@ -804,7 +805,7 @@ function comment(m,who,extra){const n=Math.ceil(g.history().length/2),tag=`${n}$
  let t;const e=pc==='w'?evW:-evW;
  if(extra)t=extra;else if(g.in_checkmate())t='CHECKMATE.';else if(m.san.includes('+'))t=who==='me'?'EVERYTHING AT THE KING':'SHOGUN-9 ATTACKS';
  else if(m.captured==='q')t=who==='me'?'THE QUEEN IS GONE':'YOUR QUEEN IS GONE';else if(m.captured)t=who==='me'?'MATERIAL OFF THE BOARD':'SHOGUN-9 STRIKES BACK';
- else if(e>400)t=rnd(['YOU ARE PLAYING TO WIN','SHOGUN-9 IS WOBBLING','THE ENGINE IS SWEATING']);else if(e<-400)t=rnd(['SHOGUN-9 PUSHES ON','YOU HAVE TO SURVIVE','IT IS GETTING TIGHT']);
+ else if(e>400)t=rnd(['YOU ARE PLAYING TO WIN','SHOGUN-9 IS WOBBLING','THE SAMURAI IS SWEATING']);else if(e<-400)t=rnd(['SHOGUN-9 PUSHES ON','YOU HAVE TO SURVIVE','IT IS GETTING TIGHT']);
  else if(g.history().length<10)t=rnd(['THE CENTER IS LOCKED','DEVELOP, DEVELOP','QUIET BUILD-UP','BOTH SIDES ARE PROBING']);else t=rnd(['THE TENSION RISES','NOBODY BACKS DOWN','EVERY MOVE COUNTS NOW','YOU CAN STILL HOLD','POSITION IN BALANCE']);
  dlg(`${tag} · ${desc}`,t)}
 /* ---------- MINI EVENTS (TikTok arcade-stijl) ---------- */
@@ -907,11 +908,11 @@ function playCut(steps,done){if(cutOn)return;cutOn=true;const C=$('#cut'),L=$('#
   typ=setInterval(()=>{k++;$('#cutTx').textContent=t.slice(0,k);if(k%2&&ST.sound)SFX.tick();if(k>=t.length){clearInterval(typ);typing=false;P.classList.remove('talk');auto=setTimeout(next,st.ms||1600)}},28)};
  C.onclick=e=>{if(e.target.id==='cutSkip')return;next()};$('#cutSkip').onclick=e=>{e.stopPropagation();fin()};
  setTimeout(next,380)}
-const TAUNT=['I have calculated 14 million ways to beat you.','Your king looks lonely already.','Insert coin. Lose coin.','I do not blunder. I do not sleep.','Round {n}? I stopped counting at round 1.'];
-const REPLY=['Less talking, more blundering, Shogun-9.','I brought snacks and a plan.','Big words for a toaster.','Watch the queen. Watch it closely.','My grandma plays faster than you think.'];
+const TAUNT=['Bow now. It hurts less.','A thousand games. Not one lost.','My blade is sharp. My moves are sharper.','Round {n}. The dojo is patient.','Your king already kneels.','I have studied every opening. Twice.'];
+const REPLY=['Nice armour. Shame about the openings.','I brought snacks and a plan.','Big helmet. Small ideas.','Watch the queen. Watch it closely.','Less bowing, more blundering, Shogun-9.'];
 function cutIntro(done){const n=ST.games+1;playCut([{card:'A CHALLENGER APPEARS',sub:'SHOGUN-9 · LV '+ST.lv,ms:1500},{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}],done)}
-function cutQueen(){playCut([{card:'OH NO!',sub:'MY QUEEN!',red:1,ms:1300},{who:'me',text:rnd(['My queen! I needed that queen!','That was not part of the plan.','Okay. Okay. Deep breath.'])},{who:'bot',text:rnd(['She is mine now.','Thank you for the gift.','Queenless and clueless.'])}])}
-function cutDown(){playCut([{card:'FOUR PAWNS DOWN…',sub:'CONTINUE?',red:1,ms:1500},{who:'bot',text:'Resign now and save us both some time.'},{who:'me',text:rnd(['Never. Comebacks start here.','Continue. Obviously.'])}])}
+function cutQueen(){playCut([{card:'OH NO!',sub:'MY QUEEN!',red:1,ms:1300},{who:'me',text:rnd(['My queen! I needed that queen!','That was not part of the plan.','Okay. Okay. Deep breath.'])},{who:'bot',text:rnd(['Your queen has left the battlefield.','A fine trophy for my wall.','Without her you are only a pawn.'])}])}
+function cutDown(){playCut([{card:'FOUR PAWNS DOWN…',sub:'CONTINUE?',red:1,ms:1500},{who:'bot',text:'Four pawns gone. Lay down your sword.'},{who:'me',text:rnd(['Never. Comebacks start here.','Continue. Obviously.'])}])}
 
 /* ---------- AANVALSSCENES: zijaanzicht in vechtspelstijl (aanval per stuk, canvasbord 26), max 3 per partij ---------- */
 let csN=0,csOn=false,csWaiters=[];
@@ -1083,7 +1084,7 @@ function showCab(){const C=$('#cab');if(!C)return showVS();$('#ck1').src=PIMG.wk
  $('#cabStart').onclick=()=>{if(!credits)return;A();SFX.start();say('Insert coin accepted. Get ready!');$('#cabMsg').textContent='GET READY';C.classList.add('zoom');setTimeout(()=>{showVS();C.classList.add('gone');setTimeout(()=>C.remove(),500)},1150)};
  C.onclick=e=>{if(e.target.closest('button'))return;if(!credits)coin();else $('#cabStart').click()}}
 function showVS(){const V=$('#vs');try{SFX.vs();setTimeout(()=>say('Challenger versus Shogun nine'),500)}catch(e){}const meW=ST.col==='w';
- const me={flag:'nl',a:'ERMELO',b:'YOU',t:'CHALLENGER',u:'ELO ???'},bot={flag:'ai',a:'SHOGUN-9',b:'3000',t:'ENGINE · LV'+ST.lv,u:'AGE 2 SEC'};
+ const me={flag:'nl',a:'ERMELO',b:'YOU',t:'CHALLENGER',u:'ELO ???'},bot={flag:'ai',a:'SHOGUN-9',b:'3000',t:'SAMURAI · LV'+ST.lv,u:'UNBEATEN'};
  const W=meW?me:bot,B=meW?bot:me,pc_=c=>({...c,bg:'none'});
  $('#vpL').innerHTML=portrait(pc_(meW?ME:BOTg));$('#vpR').innerHTML=portrait(pc_(meW?BOT:MEb));
  const lab=(d,side,col)=>`<div class="row">${side==='r'?`<span class="flag ${d.flag}"></span>`:''}<span class="px ol">${col}</span>${side==='l'?`<span class="flag ${d.flag}"></span>`:''}</div><span class="px">${d.a}</span><div class="big2">${d.b}</div><span class="px y">${d.t}</span><span class="px">${d.u}</span>`;
