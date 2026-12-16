@@ -729,11 +729,11 @@ function ncHTML(t,kind,sub,pos){const k=NCK[kind]||NCK_EXTRA[kind],sh=k.sh;
  if(kind==='chk'){const hz=p=>`<div aria-hidden="true" style="position:absolute;left:8%;right:8%;${p}:-9px;height:6px;background:repeating-linear-gradient(135deg,${k.c1} 0 8px,transparent 8px 16px)"></div>`;body=hz('top')+body+hz('bottom')}
  return `<div class="cl nc ${pos}"><div class="ncw" style="transform:rotate(${k.rot}deg) skewX(-8deg);filter:drop-shadow(0 0 12px ${k.glow})">${body}${spk('8%',-8,20,'#fff')}${spk('86%',62,16,k.c1)}${spk('78%',-10,12,k.c2)}</div></div>`}
 /* één callout per zet: alles wat tijdens een zet binnenkomt dingt mee, alleen de belangrijkste komt in beeld */
-const PRI={'BLUNDER??':100,'MISSED IT!':95,'GREAT MOVE!':90,'ENGINE SACRIFICE!':88,'SACRIFICE!':85,'COMEBACK!':82,'DOUBLE CHECK!':80,'FORK!':76,'WHIP CRACK!':74,'DISCOVERED CHECK!':72,'PROMOTION!':70,'CHECK!':60,'EN PASSANT!':58,'CASTLES!':40};
+const PRI={'BLUNDER??':100,'MISSED IT!':95,'GREAT MOVE!':90,'ENGINE SACRIFICE!':88,'SACRIFICE!':85,'COMEBACK!':82,'DOUBLE CHECK!':80,'FORK!':76,'WHIP CRACK!':74,'DISCOVERED CHECK!':72,'PROMOTION!':70,'CHECK!':60,'EN PASSANT!':58,'CASTLES!':40,'HOME DELIVERY!':92,'QUEEN TRADE!':87,'ROOK TRADE!':78,'EXCHANGE!':68,'HORSE TRADE!':64,'BISHOP SWAP!':64,'RUN PAWN RUN!':66,'F7 ALERT!':62,'ROOK ON THE 7TH!':52,'COPYCAT!':48,'DEJA VU!':56};
 let slot=null,spent=false;
 function openSlot(minMs,capMs){if(slot)flushSlot(slot.id);const id=(openSlot.n=(openSlot.n||0)+1);spent=false;slot={id,best:null,t0:performance.now(),minMs,ready:false};setTimeout(()=>{if(slot&&slot.id===id){slot.ready=true;if(slot.closed)flushSlot(id)}},minMs);setTimeout(()=>flushSlot(id),capMs);return id}
 function closeSlot(id){if(!slot||slot.id!==id)return;slot.closed=true;if(slot.ready)flushSlot(id)}
-function flushSlot(id){if(!slot||slot.id!==id)return;const b=slot.best;slot=null;spent=!!b;if(b&&!over)showCallout(...b.a)}
+function flushSlot(id){if(!slot||slot.id!==id)return;const b=slot.mute?null:slot.best;slot=null;spent=!!b;if(b&&!over)showCallout(...b.a)}
 function dropSlot(){slot=null;spent=false}
 function callout(t,cls='',v,sub,pri,fx){const a=[t,cls,v,sub,fx];if(!/fire/.test(cls)&&!/^ROUND/.test(t)){if(!slot&&spent)return;if(slot){const p=pri??PRI[t]??50;if(!slot.best||p>slot.best.p)slot.best={p,a};return}}showCallout(...a)}
 function showCallout(t,cls='',v,sub,fx){if(fx)try{fx()}catch(e){}if(EVN[t]&&!NCM[t])NCM[t]=EVN[t];const pos=/\b(top|low)\b/.exec(cls);const old=/fire/.test(cls)||/^ROUND/.test(t);let m=NCM[t];if(!m&&!old&&!cls.replace(/\b(top|low)\b/g,'').trim())m=['op',sub||'OPENING'];if(sub&&m)m=[m[0],sub];if(!m&&!old)m=['op','']; const html=old?`<div class="cl ${cls}">${t}</div>`:ncHTML(t,m[0],m[1],pos?pos[0]:'');clQ=clQ.then(()=>new Promise(r=>{add(html,1650);if(v)say(v);setTimeout(r,900)}))}
@@ -743,6 +743,10 @@ function confetti(n=60){const C=['#ffc42e','#9d4dff','#fff','#39ff14','#ff2a6d']
 function shake(){const f=$('#frame');f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk')}
 function impact(){document.body.classList.add('imp');setTimeout(()=>{document.body.classList.remove('imp');shake()},70)}
 
+/* eindkaart op grote schermen: hele kaart meeschalen zodat hij het scherm vult */
+const endMQ=matchMedia('(min-width:820px) and (min-aspect-ratio:4/3)');
+function fitEnd(){const c=document.querySelector('#end .card');if(!c)return;let z=1;if(endMQ.matches)z=Math.max(1,Math.min(innerWidth*.9/852,(innerHeight-60)/546));c.style.zoom=z>1.02?z.toFixed(3):''}
+addEventListener('resize',fitEnd);fitEnd();
 /* ---------- DIALOG ---------- */
 let typT=null;
 function dlg(tag,txt,bad){$('#dlg').classList.toggle('bad',!!bad);$('#tag').textContent=tag;const p=$('#txt');clearInterval(typT);let i=0;p.textContent='';typT=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(i%2)SFX.tick();if(i>=txt.length)clearInterval(typT)},28)}
@@ -841,7 +845,19 @@ function comment(m,who,extra){const n=Math.ceil(g.history().length/2),tag=`${n}$
  dlg(`${tag} · ${desc}`,t)}
 /* ---------- MINI EVENTS (TikTok arcade-stijl) ---------- */
 let fired={},myStreak=[],turnT=0,fastN=0,worstEv=0,kingWalks=0,endgameOn=false,domOn=false;
-const EVN={'PAWN STORM!':['storm','THREE PAWNS MARCH'],'COMBO x3!':['mate','THREE HITS IN A ROW'],'HORSEPLAY!':['pur','KNIGHT ON A RAMPAGE'],'KING WALK!':['red','BRAVE OR CRAZY'],'EARLY QUEEN?!':['op','BOLD OPENING'],'TRADE WAR!':['red','PIECES FLYING'],'DOUBLE CHECK!':['chk','TWO HITTERS'],'FREE PIECE!':['grn','THANKS SHOGUN-9'],'COMEBACK!':['mate','FROM THE DEAD'],'ENDGAME':['drw','LIGHTS DOWN'],'RACE IS ON!':['red','OPPOSITE CASTLING'],'FIANCHETTO!':['op','LONG DIAGONAL'],'LAST STAND':['drw','ONLY THE KING LEFT'],'FAST HANDS!':['grn','BLITZ MODE'],'DOMINATION':['mate','UP A WHOLE ROOK']};
+const EVN={'PAWN STORM!':['storm','THREE PAWNS MARCH'],'COMBO x3!':['mate','THREE HITS IN A ROW'],'HORSEPLAY!':['pur','KNIGHT ON A RAMPAGE'],'KING WALK!':['red','BRAVE OR CRAZY'],'EARLY QUEEN?!':['op','BOLD OPENING'],'TRADE WAR!':['red','PIECES FLYING'],'DOUBLE CHECK!':['chk','TWO HITTERS'],'FREE PIECE!':['grn','THANKS SHOGUN-9'],'COMEBACK!':['mate','FROM THE DEAD'],'ENDGAME':['drw','LIGHTS DOWN'],'RACE IS ON!':['red','OPPOSITE CASTLING'],'FIANCHETTO!':['op','LONG DIAGONAL'],'LAST STAND':['drw','ONLY THE KING LEFT'],'FAST HANDS!':['grn','BLITZ MODE'],'DOMINATION':['mate','UP A WHOLE ROOK'],'QUEEN TRADE!':['red','QUEENS OFF THE BOARD'],'HOME DELIVERY!':['mate','QUEENS SWAP AT HOME'],'ROOK TRADE!':['red','TOWERS FALL'],'EXCHANGE!':['pur','BISHOP FOR KNIGHT'],'HORSE TRADE!':['pur','KNIGHT FOR KNIGHT'],'BISHOP SWAP!':['op','BISHOP FOR BISHOP'],'RUN PAWN RUN!':['grn','ONE STEP FROM A QUEEN'],'F7 ALERT!':['chk','WEAKEST SQUARE ON THE BOARD'],'ROOK ON THE 7TH!':['red','PIG ON THE SEVENTH'],'COPYCAT!':['op','SHOGUN-9 MIRRORS YOU'],'DEJA VU!':['drw','ONE MORE TIME IS A DRAW']};
+/* ruilen: een slag die meteen wordt teruggenomen met gelijke waarde wordt één event, de eerste slag blijft stil bij dames */
+let trOpen=null,posN={};
+const TRN={qq:'QUEEN TRADE!',rr:'ROOK TRADE!',bn:'EXCHANGE!',nn:'HORSE TRADE!',bb:'BISHOP SWAP!'};
+function tradeStep(mv){const o=trOpen,n=hist.length;trOpen=null;
+ if(o&&o.n===n-1&&mv.to===o.sq&&mv.captured&&Math.abs(VAL[mv.captured]-VAL[o.cap])<=50){const key=[o.cap,mv.captured].sort().join('');let t=TRN[key];if(!t)return{done:true,q:key==='qq'};
+  let sub;if(key==='qq'&&(o.sq==='d1'||o.sq==='d8')){t='HOME DELIVERY!';sub='QUEENS OFF ON '+o.sq.toUpperCase()}
+  if(fired['tr'+key])return{done:true,q:key==='qq'};fired['tr'+key]=1;return{done:true,q:key==='qq',t,sub}}
+ const late=o&&o.cap==='q'?o:null;
+ if(mv.captured&&mv.captured!=='p'&&Math.abs(VAL[mv.piece]-VAL[mv.captured])<=50&&canRecapture(mv.to)){trOpen={sq:mv.to,cap:mv.captured,n,by:mv.color};return{start:true,mute:mv.captured==='q',late}}
+ return late?{late}:null}
+function mirrored(a,b){const f=s=>s[0]+(9-+s[1]);return b.from===f(a.from)&&b.to===f(a.to)&&b.piece===a.piece}
+function f7Alert(mv){if(g.history().length>12)return false;const sq=mv.color==='w'?'f7':'f2';const p=g.fen().split(' ');p[1]=mv.color;p[3]='-';let t;try{t=new Chess(p.join(' '))}catch(e){return false}const a=t.moves({verbose:true}).filter(x=>x.to===sq).map(x=>x.piece);return a.includes('q')&&a.includes('b')}
 function canRecapture(sq){return g.moves({verbose:true}).some(x=>x.to===sq)}
 function nonPawn(c){let s=0;for(const row of g.board())for(const p of row)if(p&&p.color===c&&p.type!=='p'&&p.type!=='k')s+=VAL[p.type];return s}
 function hasQueen(c){return g.board().some(row=>row.some(p=>p&&p.type==='q'&&(!c||p.color===c)))}
@@ -858,12 +874,20 @@ function miniEvents(mv,who){const me=who==='me',H=hist,n=H.length,ev=[];const on
  if(me&&mv.flags&&(mv.flags.includes('k')||mv.flags.includes('q'))){const other=H.find(x=>x.color!==mv.color&&(x.flags.includes('k')||x.flags.includes('q')));if(other&&((other.flags.includes('k'))!==(mv.flags.includes('k')))&&once('race'))ev.push(['RACE IS ON!',null])}
  if(me&&mv.piece==='b'&&['g2','b2','g7','b7'].includes(mv.to)&&g.history().length<=16&&once('fian'))ev.push(['FIANCHETTO!',null]);
  if(!endgameOn&&!hasQueen()&&nonPawn('w')+nonPawn('b')<=2600){endgameOn=true;ev.push(['ENDGAME',()=>setScene('night')])}
+ if(me&&mv.piece==='p'&&!mv.promotion&&mv.to[1]===(mv.color==='w'?'7':'2')&&once('run'))ev.push(['RUN PAWN RUN!',()=>flashC('#39ff14')]);
+ if(mv.piece==='q'||mv.piece==='b'){if(f7Alert(mv)&&once('f7'+mv.color))ev.push(['F7 ALERT!',null])}
+ if(me&&mv.piece==='r'&&mv.to[1]===(mv.color==='w'?'7':'2')&&once('r7'))ev.push(['ROOK ON THE 7TH!',null]);
+ if(!me&&n>=6&&mirrored(H[n-2],H[n-1])&&mirrored(H[n-4],H[n-3])&&mirrored(H[n-6],H[n-5])&&once('copy'))ev.push(['COPYCAT!',null]);
+ {const k=g.fen().split(' ').slice(0,4).join(' ');posN[k]=(posN[k]||0)+1;if(posN[k]===2&&!g.in_draw()&&once('dv'))ev.push(['DEJA VU!',null])}
  const op=pc==='w'?'b':'w';if(me&&nonPawn(op)===0&&once('ls'))ev.push(['LAST STAND',null]);
  if(me){const dt=performance.now()-turnT;fastN=dt<1600?fastN+1:0;if(fastN===3&&once('fast'+n))ev.push(['FAST HANDS!',null])}
  const lead=mat(pc)-mat(op);if(me&&lead>=500&&!domOn){domOn=true;ev.push(['DOMINATION',()=>setScene('gold',7000)])}
- if(ev.length){const [t,fx]=ev[0];setTimeout(()=>{if(over)return;callout(t,'low',t.replace(/[!?x0-9]/g,'').toLowerCase(),undefined,50,()=>{if(fx)fx();SFX.sel&&SFX.sel()})},MOVE_MS*.8)}}
+ if(ev.length){ev.sort((a,b)=>(PRI[b[0]]??50)-(PRI[a[0]]??50));const [t,fx]=ev[0];setTimeout(()=>{if(over)return;callout(t,'low',t.replace(/[!?x0-9]/g,'').replace(/7TH/,'seventh').toLowerCase(),undefined,PRI[t]??50,()=>{if(fx)fx();SFX.sel&&SFX.sel()})},MOVE_MS*.8)}}
 function play(m,who){const mv=g.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(!mv)return null;hist.push(mv);if(mv.captured)capt[mv.color].push(mv.captured);
- last={from:mv.from,to:mv.to,c:mv.color,badge:null};sel=null;hintSq=null;render();mv.slot=openSlot(MOVE_MS+80,who==='me'?2200:1900);onMoveFX(mv,who);musMood();chkOpen();for(const[t,c,v]of analyse(mv))callout(t,c,v);try{miniEvents(mv,who)}catch(e){}try{csCapture(mv)}catch(e){}if(who==='bot'){turnT=performance.now();if(mv.captured==='q'&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;setTimeout(()=>csIdle().then(()=>setTimeout(()=>{if(!over)cutQueen()},250)),MOVE_MS+1500)}else{try{if(!fired.cutD&&mat(pc)-mat(pc==='w'?'b':'w')<=-400&&!g.game_over()){fired.cutD=1;setTimeout(()=>csIdle().then(()=>setTimeout(()=>{if(!over)cutDown()},250)),MOVE_MS+1500)}}catch(e){}}}return mv}
+ last={from:mv.from,to:mv.to,c:mv.color,badge:null};sel=null;hintSq=null;render();let tr=null;try{tr=tradeStep(mv)}catch(e){}mv.slot=openSlot(MOVE_MS+80,who==='me'?2200:1900);if(tr&&tr.mute&&slot)slot.mute=true;onMoveFX(mv,who);musMood();chkOpen();for(const[t,c,v]of analyse(mv))if(!(t==='WHIP CRACK!'&&tr&&(tr.mute||tr.q)))callout(t,c,v);
+ if(tr&&tr.t)callout(tr.t,'',tr.t.replace(/[!?]/g,'').toLowerCase(),tr.sub,PRI[tr.t],()=>{flashC('#fff');shake()});
+ if(tr&&tr.late&&tr.late.n===hist.length-1){callout('WHIP CRACK!','red','Whip crack!');if(tr.late.by!==pc&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;setTimeout(()=>csIdle().then(()=>setTimeout(()=>{if(!over)cutQueen()},250)),MOVE_MS+1500)}}
+ try{miniEvents(mv,who)}catch(e){}if(!(tr&&tr.mute))try{csCapture(mv)}catch(e){}if(who==='bot'){turnT=performance.now();if(mv.captured==='q'&&!(tr&&(tr.mute||tr.q))&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;setTimeout(()=>csIdle().then(()=>setTimeout(()=>{if(!over)cutQueen()},250)),MOVE_MS+1500)}else{try{if(!fired.cutD&&mat(pc)-mat(pc==='w'?'b':'w')<=-400&&!g.game_over()){fired.cutD=1;setTimeout(()=>csIdle().then(()=>setTimeout(()=>{if(!over)cutDown()},250)),MOVE_MS+1500)}}catch(e){}}}return mv}
 /* ---------- BACKEND (Vercel + Supabase): Stockfish 19 + zetbeoordeling van schaakroute ---------- */
 let gid=null,lastLoss=0,lastUci=null,myMoves=[],pendingBot=Promise.resolve(),apiDown=0;
 async function api(path,body,ms=7000){if(apiDown>=2&&path==='/api/classify')return null;try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;apiDown=0;return await r.json()}catch(e){apiDown++;return null}}
@@ -1102,7 +1126,7 @@ function playCS(o,done){if(csOn){done&&done();return}csOn=true;cutOn=true;csN++;
  requestAnimationFrame(frame)}
 function csCapture(mv){if(csOn||csN>=2||over||!mv.captured)return;if(g.in_checkmate())return;const ep=!!(mv.flags&&mv.flags.includes('e'));if(!(ep||mv.captured==='q'||g.in_check()))return;
  const H={p:8,n:18,b:18,r:30,q:50};setTimeout(()=>{if(over)return;playCS({att:{t:mv.piece,c:mv.color},vic:{t:mv.captured,c:mv.color==='w'?'b':'w'},hits:H[mv.captured]||12,ep})},MOVE_MS*.9)}
-function newGame(){dropSlot();csN=0;if(ST.sound&&ST.music&&ac)musPlay('fight');opFam=null;opVar=null;opLastCall=-9;{const el=$('#opn');if(el){el.classList.remove('on');el.textContent=''}}fired={};kingWalks=0;fastN=0;worstEv=0;endgameOn=false;domOn=false;baseScene='sunset';scene='sunset';sceneUntil=0;turnT=performance.now();gid=null;lastLoss=0;lastUci=null;myMoves=[];pendingBot=Promise.resolve();api('/api/game',{action:'start',color:ST.col,level:ST.lv},4000).then(r=>{if(r&&r.id)gid=r.id});g=new Chess();sel=last=ko=hintSq=null;busy=over=false;cracks=new Set();evW=0;sacs=0;brills=0;shownOp={};capt={w:[],b:[]};hist=[];FXS=[];pc=ST.col;
+function newGame(){dropSlot();csN=0;if(ST.sound&&ST.music&&ac)musPlay('fight');opFam=null;opVar=null;opLastCall=-9;{const el=$('#opn');if(el){el.classList.remove('on');el.textContent=''}}fired={};trOpen=null;posN={};kingWalks=0;fastN=0;worstEv=0;endgameOn=false;domOn=false;baseScene='sunset';scene='sunset';sceneUntil=0;turnT=performance.now();gid=null;lastLoss=0;lastUci=null;myMoves=[];pendingBot=Promise.resolve();api('/api/game',{action:'start',color:ST.col,level:ST.lv},4000).then(r=>{if(r&&r.id)gid=r.id});g=new Chess();sel=last=ko=hintSq=null;busy=over=false;cracks=new Set();evW=0;sacs=0;brills=0;shownOp={};capt={w:[],b:[]};hist=[];FXS=[];pc=ST.col;
  $('#pf1').innerHTML=portrait(pc==='w'?ME:MEb);$('#pf2').innerHTML=portrait(pc==='w'?BOT:BOTg);$('#nm1').textContent='YOU';$('#nm2').textContent='SHOGUN-9';
  $('#end').classList.remove('on');render();fxSize();
  setTimeout(()=>{SFX.gong();say('Round one. Fight!');callout(`ROUND ${ST.games+1}`,'top');callout('FIGHT!','fire','Fight!');dlg('ROUND '+(ST.games+1),pc==='w'?'YOU OPEN. GOLD STARTS.':'SHOGUN-9 OPENS. YOU PLAY PURPLE.');if(pc==='b')setTimeout(botFirst,1400)},250)}
