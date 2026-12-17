@@ -1,6 +1,6 @@
 -- Gold vs Purple: hall of fame. Draai dit één keer in de Supabase SQL-editor van het project van de game.
 -- De score wordt op de server berekend uit de opgeslagen partij; van de client komen alleen de naam,
--- het aantal events en hoeveel van de klok er over was (beide begrensd).
+-- het aantal events, hoeveel van de klok er over was en de punten uit de events in de partij (alle drie begrensd).
 create table if not exists public.gvp_scores (
   id bigserial primary key,
   game_id uuid not null unique references public.gvp_games(id) on delete cascade,
@@ -11,7 +11,8 @@ create table if not exists public.gvp_scores (
 create index if not exists gvp_scores_score on public.gvp_scores (score desc);
 alter table public.gvp_scores enable row level security;
 
-create or replace function public.gvp_add_score(p_game uuid, p_name text, p_events int, p_time_frac numeric, p_clock int) returns jsonb
+drop function if exists public.gvp_add_score(uuid, text, int, numeric, int);
+create or replace function public.gvp_add_score(p_game uuid, p_name text, p_events int, p_time_frac numeric, p_clock int, p_bonus int default 0) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare g record; n int; base int; s int; new_id bigint;
 begin
@@ -24,7 +25,8 @@ begin
         + least(greatest(coalesce(p_events,0),0),30) * 100
         + case when g.result = 'win' then greatest(0, 40 - n) * 60 else 0 end
         + case when p_clock in (1,3,5,10) and g.result <> 'lose'
-               then round(least(greatest(coalesce(p_time_frac,0),0),1) * case when g.result = 'win' then 2000 else 1000 end) else 0 end;
+               then round(least(greatest(coalesce(p_time_frac,0),0),1) * case when g.result = 'win' then 2000 else 1000 end) else 0 end
+        + least(greatest(coalesce(p_bonus,0),0),30000);
   s := base * g.level;
   if s <= 0 then return jsonb_build_object('stored', false); end if;
   insert into gvp_scores(game_id, name, score, level, clock, result)

@@ -1,4 +1,4 @@
-// GET /api/scores → { online, all, today, clock }   |   POST { gameId, name, events, timeFrac, clock } → { stored, id, score, rank }
+// GET /api/scores → { online, all, today, clock }   |   POST { gameId, name, events, timeFrac, clock, bonus } → { stored, id, score, rank }
 // Zonder de tabel uit db/scores.sql geeft GET online:false; de game valt dan terug op een lijst op het apparaat.
 const db = require('../lib/db')
 const { cors, send, body } = require('../lib/http')
@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
   const events = Math.max(0, Math.min(30, Math.round(Number(b.events) || 0)))
   const timeFrac = Math.max(0, Math.min(1, Number(b.timeFrac) || 0))
   const clock = [1, 3, 5, 10].includes(Number(b.clock)) ? Number(b.clock) : 0
-  const r = await db.addScore(b.gameId, name, events, timeFrac, clock)
+  const bonus = Math.max(0, Math.min(30000, Math.round(Number(b.bonus) || 0)))
+  const r = await db.addScore(b.gameId, name, events, timeFrac, clock, bonus)
   return send(res, 200, r || { stored: false })
 }

@@ -44,6 +44,13 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
   Max **3 per partij**: 2 via `csCapture(mv)` (damenslag of slag met schaak), 1 gereserveerd voor de matzet in
   `end()` (60 HITS, K.O.!). Mat-Bot wacht met `await csIdle()`. Tikken = overslaan.
   HITS-tiers: <10 COMBO, <25 HOT, <45 BLAZING, anders INFERNO. Hits per geslagen stuk: p 8, n/b 18, r 30, q 50.
+- **Big events + punten** (blok `BIG EVENTS + PUNTEN`, ontwerp op canvasborden 15–17): `EVS` per partij (`evReset` in `newGame`).
+  Na elke zet van Shogun-9 kijkt `evTurn()`/`evDue()` of er iets komt: vanaf zet 4, daarna om de 4–5 zetten één van
+  meteor, swap, skydrop, blackout, bounty, coin, chal (elk max 1× per partij); sudden death vanaf zet 18 als de klok aan staat.
+  `evMove(mv,who)` aan het eind van `play()` regelt pakken (kist/munt/bounty), opdrachten en tellers. Punten via `evAdd` (teller `#evHud`),
+  ze komen in `scoreCalc` als losse regels en gaan als `bonus` naar `/api/scores` (max 30 000). `evTally` toont de telling vóór het eindscherm.
+  Meteor en swap veranderen de stelling: `evCommit` laadt de stelling opnieuw en plakt de oude zetten voor `history()`/`pgn()`;
+  terugnemen over zo'n moment heen kan niet. Overlays: `#evL` (scherm) en `#evB` (in `#board`, wordt na elke `render()` teruggezet).
 
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
