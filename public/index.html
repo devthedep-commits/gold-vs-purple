@@ -259,14 +259,6 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 #vs .vsopt{--fs:clamp(18px,min(2.4vw,3.4vh),30px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:clamp(10px,1.6vw,26px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:clamp(10px,1.4vh,18px) clamp(12px,1.6vw,24px);background:linear-gradient(#1c0a36,#0b0216);border:3px solid #000;outline:2px solid rgba(255,255,255,.22);outline-offset:-6px;box-shadow:0 0 0 3px #3a1670,0 8px 0 #000,0 0 40px rgba(0,0,0,.6)}
 #vs .grp{display:flex;flex-direction:column;gap:6px}
 #vs .grp>small{font:400 clamp(7px,min(1vw,1.3vh),11px)/1 var(--px);letter-spacing:2px;color:#9d8cc4;padding-left:2px}
-#vs .seg{gap:5px;flex-wrap:nowrap}
-#vs .seg button{min-height:calc(var(--fs) * 1.8);background:linear-gradient(#2a1650,#170a30);border:2px solid #000;border-radius:4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 3px 0 #000;font:400 var(--fs)/1 var(--vt);letter-spacing:1px;padding:0 .6em;white-space:nowrap;display:flex;align-items:center;gap:.4em;color:#d8ccf0;transition:transform .08s}
-#vs .seg button:hover{color:#fff}
-#vs .seg button[aria-pressed=true]{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 #000}
-#vs #sLv button[aria-pressed=true]{background:linear-gradient(#ffffff,#d8d0ec);color:#0b0216}
-#vs #sCol button[data-v=w][aria-pressed=true]{background:linear-gradient(#ffe27a,#ffc42e 55%,#d9a21b);color:#2a1600}
-#vs #sCol button[data-v=b][aria-pressed=true]{background:linear-gradient(#c9a0ff,#8a4dff 55%,#6a2ad6);color:#fff}
-#vs #sCol button::before{content:"";width:.5em;height:.5em;border:2px solid #000;background:#ffc42e}#vs #sCol button[data-v=b]::before{background:#a259ff}
 #vs #fight{min-height:calc(var(--fs) * 2.3);font:italic 400 calc(var(--fs) * 1.05) var(--hv);padding:0 1.1em;border:3px solid #fff;border-radius:4px;background:linear-gradient(#ff5a4e,#e53935 55%,#b71c1c);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 #000,0 0 22px rgba(255,60,60,.55);text-shadow:2px 2px 0 #5a0000;animation:fightP 1.1s ease-in-out infinite}
 @keyframes fightP{50%{box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 #000,0 0 36px rgba(255,80,80,.9)}}
 /* VS · Showdown (variant A) */
@@ -336,8 +328,6 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .seg button{min-height:40px;cursor:pointer;color:#fff}
 #vs .vsopt{bottom:calc(14px + env(safe-area-inset-bottom));z-index:7}
-#vs .seg button{background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.6);border-radius:6px;font:400 22px/1 var(--vt);letter-spacing:1px;padding:0 12px}
-#vs .seg button[aria-pressed=true]{background:#fff;color:#000}
 #fight{min-height:58px;padding:0 34px;font:italic 400 24px var(--hv);border:4px solid #fff;background:#e53935;color:#fff;box-shadow:5px 5px 0 #000;cursor:pointer}
 #sup{background:radial-gradient(circle,#3a0c7a 0,#12002e 70%)}
 #sup .rings{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-radial-gradient(circle,rgba(183,123,255,.35) 0 12px,transparent 12px 40px);animation:rings 1s linear infinite}
@@ -404,14 +394,29 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 .clk.low{border-color:#ff2a2a!important;color:#fff!important;background:#8a0010;box-shadow:2px 2px 0 #000,0 0 14px rgba(255,42,42,.9)!important;animation:clkB 1s steps(2) infinite}
 @keyframes clkB{50%{filter:brightness(1.6)}}
 @media (max-width:560px){#app.clkon .pl .nm{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#app.clkon .pl.r .nm{align-items:flex-end}#app.clkon .pl .clk{order:2;margin:0}#app.clkon #frame{--bs:min(94vw,calc(100dvh - 352px),470px)}}
-#vs .tsel{display:flex;align-items:center;gap:6px}
-#vs .tsel button{width:calc(var(--fs) * 1.5);height:calc(var(--fs) * 1.8);display:grid;place-items:center;padding:0;background:#14082a;border:2px solid #6a5a90;border-radius:4px;color:#3ad8ff;font:400 calc(var(--fs) * .6)/1 var(--px);box-shadow:0 3px 0 #000;cursor:pointer}
-#vs .tsel button:hover:not(:disabled){border-color:#3ad8ff;box-shadow:0 3px 0 #000,0 0 10px rgba(58,216,255,.5)}
-#vs .tsel button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #000}
-#vs .tsel button:disabled{opacity:.3;cursor:default}
-#vs #tmV{min-width:5.4em;height:calc(var(--fs) * 1.8);display:flex;align-items:center;justify-content:center;gap:.5em;padding:0 .5em;box-sizing:border-box;background:#02131a;border:2px solid #000;outline:2px solid #3ad8ff;outline-offset:-4px;font:400 calc(var(--fs) * 1.15)/1 var(--vt);color:#3ad8ff;text-shadow:0 0 8px rgba(58,216,255,.8);box-shadow:0 3px 0 #000}
-#vs #tmV small{font:400 calc(var(--fs) * .32)/1 var(--px);color:#8a7fb0;text-shadow:none}
-#vs #tmV.off{color:#3a6a7a;text-shadow:none;outline-color:#2a4a5a}
+/* ---------- VS-knoppen: retro pixels (canvasbord 25: SIDE van C, LEVEL en pijltjes van A, tijd van B) ---------- */
+#vs .seg,#vs .tsel{display:flex;flex-wrap:nowrap;align-items:center;gap:11px;height:calc(var(--fs)*2)}
+#vs .seg button,#vs .tsel button{box-sizing:border-box;min-height:0;height:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;cursor:pointer;white-space:nowrap;font:400 calc(var(--fs)*.58)/1 var(--px)}
+#vs .seg button:focus-visible,#vs .tsel button:focus-visible{outline:2px solid #fff;outline-offset:5px}
+#vs #sCol{gap:calc(var(--fs)*.3)}
+#vs #sCol button{padding:0 .4em;gap:.5em;background:none;color:#8f7cc0}
+#vs #sCol button:hover{color:#fff}
+#vs #sCol button::before{content:"";width:.8em;height:1.1em;background:#fff;clip-path:polygon(0 0,25% 0,25% 14.3%,50% 14.3%,50% 28.6%,75% 28.6%,75% 42.9%,100% 42.9%,100% 57.1%,75% 57.1%,75% 71.4%,50% 71.4%,50% 85.7%,25% 85.7%,25% 100%,0 100%);visibility:hidden}
+#vs #sCol button[aria-pressed=true]::before{visibility:visible;animation:eBl .8s steps(1) infinite}
+#vs #sCol button[data-v=w][aria-pressed=true]{color:#ffc42e}#vs #sCol button[data-v=b][aria-pressed=true]{color:#c08aff}
+#vs .ki{width:calc(var(--fs)*1.5);height:calc(var(--fs)*1.5);flex:none}#vs .ki svg{display:block;width:100%;height:100%}#vs #sCol button[aria-pressed=false] .ki{filter:brightness(.5) saturate(.6)}
+#vs #sLv button,#vs .tsel button{--c:#3b2470;--l:#6a4bb0;--d:#1d0f42;--px3:0 -3px 0 #000,0 3px 0 #000,3px 0 0 #000,-3px 0 0 #000;padding:0 0 2px;background:var(--c);color:#b9a6e6;box-shadow:inset 3px 3px 0 var(--l),inset -3px -3px 0 var(--d),var(--px3),0 7px 0 #000}
+#vs #sLv button{width:calc(var(--fs)*2);font-size:calc(var(--fs)*.75)}#vs .tsel button{--c:#4a0c18;--l:#9a2434;--d:#25040b;width:calc(var(--fs)*1.6);color:#ff4a3d}
+#vs #sLv button:hover,#vs .tsel button:hover:not(:disabled){--c:#4c3090;color:#fff}#vs .tsel button:hover:not(:disabled){--c:#6e1424}
+#vs #sLv button[aria-pressed=true],#vs .tsel button:active:not(:disabled){translate:0 4px;box-shadow:inset 3px 3px 0 var(--l),inset -3px -3px 0 var(--d),var(--px3)}
+#vs #sLv button[aria-pressed=true]{color:#120500}
+#vs #sLv button[data-v="1"][aria-pressed=true]{--c:#3ddc4a;--l:#b4ffa8;--d:#13801f}#vs #sLv button[data-v="2"][aria-pressed=true]{--c:#ffd02e;--l:#fff3a0;--d:#b87a00}#vs #sLv button[data-v="3"][aria-pressed=true]{--c:#ff8a1e;--l:#ffd08a;--d:#b04400}#vs #sLv button[data-v="4"][aria-pressed=true]{--c:#f0324a;--l:#ff9aa0;--d:#8a0a20;color:#fff}
+#vs .tsel button::before{content:"";width:calc(var(--fs)*.5);height:calc(var(--fs)*.7);background:currentColor;clip-path:polygon(0 0,25% 0,25% 14.3%,50% 14.3%,50% 28.6%,75% 28.6%,75% 42.9%,100% 42.9%,100% 57.1%,75% 57.1%,75% 71.4%,50% 71.4%,50% 85.7%,25% 85.7%,25% 100%,0 100%)}#vs .tsel button:first-child::before{scale:-1 1}
+#vs .tsel button:disabled{--c:#2a0a14;--l:#4a1822;--d:#180409;color:#5e1f2a;cursor:default}
+#vs #tmV{box-sizing:border-box;width:7.9em;height:100%;display:flex;align-items:center;justify-content:center;gap:.5em;padding:0 .5em;background:#1a0206;color:#ff3b30;font:400 calc(var(--fs)*.8)/1 var(--px);text-shadow:0 0 8px rgba(255,59,48,.7);box-shadow:inset 0 4px 0 #080002,0 -3px 0 #000,0 3px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+#vs #tmV small{font:400 calc(var(--fs)*.32)/1 var(--px);color:#b0606a;text-shadow:none}#vs #tmV.off{color:#8a2420;text-shadow:none}
+@media (prefers-reduced-motion:reduce){#vs #sCol button::before{animation:none!important}}
+@media (max-width:640px){#vs .vsopt{gap:13px}}
 /* ---------- eindkaart extra ---------- */
 #end .row.sco b{color:#ffc42e}
 #end .mini{display:flex;gap:8px}
@@ -652,9 +657,9 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
  <div class="vc r cp" id="vcR"><div class="pic"><span class="tag" id="vtR">PURPLE</span><div id="vpR"></div></div><div class="vnm" id="vnR"></div><div class="vmt" id="vmR"></div></div>
  <div class="vrg" aria-hidden="true"><i></i><i></i><b style="--a:0deg"></b><b style="--a:30deg"></b><b style="--a:60deg"></b><b style="--a:90deg"></b><b style="--a:120deg"></b><b style="--a:150deg"></b><b style="--a:180deg"></b><b style="--a:210deg"></b><b style="--a:240deg"></b><b style="--a:270deg"></b><b style="--a:300deg"></b><b style="--a:330deg"></b></div><div class="vsb">VS</div>
  <div class="vsopt">
-  <div class="grp"><small>SIDE</small><div class="seg" id="sCol"><button data-v="w" aria-pressed="true">PLAY GOLD</button><button data-v="b" aria-pressed="false">PLAY PURPLE</button></div></div>
-  <div class="grp"><small>LEVEL</small><div class="seg" id="sLv"><button data-v="1" aria-pressed="false">LV1</button><button data-v="2" aria-pressed="true">LV2</button><button data-v="3" aria-pressed="false">LV3</button><button data-v="4" aria-pressed="false">LV4</button></div></div>
-  <div class="grp"><small>TIME</small><div class="tsel" id="sTm"><button data-d="-1" aria-label="Less time">◀</button><b id="tmV" aria-live="polite">OFF</b><button data-d="1" aria-label="More time">▶</button></div></div>
+  <div class="grp"><small>SIDE</small><div class="seg" id="sCol"><button data-v="w" aria-pressed="true"><span class="ki"></span>GOLD</button><button data-v="b" aria-pressed="false"><span class="ki"></span>PURPLE</button></div></div>
+  <div class="grp"><small>LEVEL</small><div class="seg" id="sLv"><button data-v="1" aria-pressed="false" aria-label="Level 1">1</button><button data-v="2" aria-pressed="true" aria-label="Level 2">2</button><button data-v="3" aria-pressed="false" aria-label="Level 3">3</button><button data-v="4" aria-pressed="false" aria-label="Level 4">4</button></div></div>
+  <div class="grp"><small>TIME</small><div class="tsel" id="sTm"><button data-d="-1" aria-label="Less time"></button><b id="tmV" aria-live="polite">OFF</b><button data-d="1" aria-label="More time"></button></div></div>
   <button id="fight">FIGHT!</button>
  </div>
 </div>
@@ -1745,6 +1750,7 @@ function vDraw(){const V=$('#vs'),C=$('#vBg'),W=V.clientWidth,H=V.clientHeight;i
  for(let y=0;y<h;y++){const a=sp[y],b=sp[Math.min(h-1,y+1)],m=Math.min(a,b),d=Math.abs(a-b)+2;x.fillStyle='rgba(255,220,120,.35)';x.fillRect(m-4,y,4,1);x.fillStyle='rgba(200,130,255,.4)';x.fillRect(m+d,y,4,1);x.fillStyle='#fff';x.fillRect(m,y,d,1)}}
 setInterval(()=>{if(document.hidden||!$('#vs').classList.contains('on')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;vDraw()},85);
 addEventListener('resize',()=>{if($('#vs').classList.contains('on'))vDraw()});
+for(const b of $('#sCol').children)b.querySelector('.ki').innerHTML=portrait({k:b.dataset.v,face:1,bg:'none'});
 $('#sCol').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.col=b.dataset.v;save();SFX.tab();showVS()};
 $('#sTm').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=Math.max(0,TMS.indexOf(+ST.tm||0));ST.tm=TMS[Math.max(0,Math.min(TMS.length-1,k+ +b.dataset.d))];save();SFX.arw(+b.dataset.d);showVS()};
 $('#sLv').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.lv=+b.dataset.v;save();SFX.tab();showVS()};
