@@ -1,4 +1,4 @@
-# Gold vs Purple — arcade chess
+# CHECK ATTACK (heette eerst Gold vs Purple) — arcade chess
 
 Arcade-schaakspel in retro-vechtspelstijl (inspiratie: arcadematechess.com, TikTok "arcade chess"-video's).
 Speler (goud, wit) tegen Mat-Bot (paars, zwart). Live: https://gold-vs-purple.vercel.app

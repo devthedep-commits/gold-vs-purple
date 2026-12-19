@@ -1,4 +1,4 @@
-# Gold vs Purple — arcade chess
+# CHECK ATTACK — arcade chess
 
 Het spel (public/index.html) plus de backend:
 
