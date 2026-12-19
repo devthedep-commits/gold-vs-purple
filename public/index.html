@@ -696,6 +696,55 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 </div>
 <style>
 
+/* schuine titels: kleurvulling iets breder dan de letters, anders valt de rechterkant weg */
+#vs .vsb,#fx3 .bt,:is(#evL,#evB) .bt,#evL .stamp,#evL .tal .tt,#evL .tal .nh{padding-left:.2em;padding-right:.2em}
+#evL .word.r,.nc .nct,.hxi b,.hofx .marqH span{padding-right:.2em;margin-right:-.2em}
+
+/* ---------- EINDSCHERM SCHERMVULLEND + OVERDREVEN WINNAAR ---------- */
+#end{overflow:hidden auto}
+@media (max-width:819px){#end .stage{height:clamp(250px,40dvh,372px)}}
+#end .card{overflow:clip;width:calc(100vw/var(--z,1));min-height:calc(100dvh/var(--z,1));border:0!important;box-shadow:none!important}
+#end .fr{left:auto;right:auto}
+#end #eF1{left:24%;right:auto;transform:translateX(-50%)}#end #eF2{left:76%;right:auto;transform:translateX(-50%)}
+#end.lose #eF2{left:62%}#end.lose #eF1{left:15%}#end.win #eF1{left:38%}#end.win #eF2{left:85%}
+#end .fr.lost{z-index:3}#end .fr.lost .bx{width:clamp(74px,21vw,92px)}
+#end.win .fr:not(.lost) .bx,#end.lose .fr:not(.lost) .bx{width:clamp(150px,48vw,196px);animation:kwSlam 1.9s 1s infinite}
+#end .fr:not(.lost) .kp{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 34px var(--c))}
+#end #eF2:not(.lost) .kp{left:-28%}
+@media (max-width:819px){#end.win .fr:not(.lost) .bx{width:clamp(130px,39vw,164px)}}
+#end.draw .fr .kp{filter:drop-shadow(0 0 14px var(--c))}
+#end .fr>span{white-space:nowrap}#end.win .fr:not(.lost)>span,#end.lose .fr:not(.lost)>span{position:relative;z-index:3;color:#000!important;background:var(--c);border-color:#000;box-shadow:3px 3px 0 #000}
+#end .low{gap:12px}#end.lose .low{padding-top:12px;padding-bottom:14px}#end.lose .cont b{font-size:30px;line-height:1}
+#end .fr .rib{font-size:10px;padding:6px 10px;top:auto;bottom:2px;z-index:2;animation:kwRib .5s steps(2) infinite}
+.wfx{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;--x:62%}
+#end.win .wfx,#end.lose .wfx{display:block}#end.win .wfx{--x:38%}
+.wfx>*{position:absolute}
+.wfx .ry{left:var(--x);bottom:22%;width:1500px;height:1500px;margin:0 0 -750px -750px;background:repeating-conic-gradient(color-mix(in srgb,var(--wc) 34%,transparent) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 75%);mask:radial-gradient(closest-side,#000 10%,transparent 75%);animation:kwRay 24s linear infinite}
+.wfx .sh{left:var(--x);bottom:4%;height:118%;width:auto;aspect-ratio:64/44;margin:0;translate:-50% 0;filter:brightness(0);opacity:.34;transform-origin:50% 100%;animation:kwSh 1.9s 1s infinite}
+#end.lose .wfx .sh{scale:-1 1}
+.wfx .au{left:var(--x);bottom:2%;width:420px;height:330px;margin-left:-210px;background:radial-gradient(closest-side,color-mix(in srgb,var(--wc) 75%,#fff 10%),color-mix(in srgb,var(--wc) 35%,transparent) 55%,transparent);animation:kwAu .5s steps(3) infinite alternate}
+.wfx .bo{inset:0;width:100%;height:92%;fill:none;stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 6px var(--wc)) drop-shadow(0 0 14px var(--wc))}.wfx .bo path{vector-effect:non-scaling-stroke;opacity:0;animation:kwBo 1.9s 1s infinite}.wfx .bo path:nth-child(2){animation-delay:1.12s}.wfx .bo path:nth-child(3){animation-delay:1.95s}.wfx .bo path:nth-child(4){animation-delay:2.05s}
+.wfx .rg{left:var(--x);bottom:26px;width:200px;height:46px;margin:0 0 -10px -100px;border:5px solid var(--wc);border-radius:50%;opacity:0;animation:kwRg 1.9s 1s infinite}.wfx .rg.b{border-color:#fff;border-width:3px;animation-delay:1.12s}
+.wfx .ck{left:var(--x);bottom:0;width:400px;margin-left:-200px;height:66px;fill:none;stroke:#000;stroke-width:3.5;filter:drop-shadow(0 1px 0 var(--wc)) drop-shadow(0 0 5px var(--wc))}
+.wfx u{bottom:-10px;width:var(--s);height:var(--s);background:var(--wc);box-shadow:0 0 8px var(--wc);opacity:0;animation:kwEm var(--t) var(--d) linear infinite}.wfx u:nth-of-type(3n){background:#fff}
+#end.win.on .stage,#end.lose.on .stage{animation:kwShk 1.9s 1s infinite}
+@keyframes kwSlam{0%,100%{transform:none}10%{transform:scale(1.1,.86)}26%{transform:translateY(-19%) scale(.94,1.1)}36%{transform:translateY(-21%) scale(.96,1.07)}44%{transform:scale(1.22,.8)}54%{transform:scale(.95,1.08)}64%{transform:none}}
+@keyframes kwSh{0%,40%,100%{transform:none}46%{transform:scale(1.14)}66%{transform:none}}
+@keyframes kwShk{0%,43%,62%,100%{transform:none}45%{transform:translate(-5px,7px)}48%{transform:translate(5px,-5px)}51%{transform:translate(-4px,4px)}55%{transform:translate(3px,-2px)}}
+@keyframes kwRg{0%,43%{opacity:0;transform:scale(.4)}45%{opacity:1}85%,100%{opacity:0;transform:scale(4.2)}}
+@keyframes kwBo{0%,42%,60%,100%{opacity:0}44%,50%{opacity:1}47%{opacity:.2}55%{opacity:.7}}
+@keyframes kwAu{from{transform:scale(.94);opacity:.5}to{transform:scale(1.08);opacity:.8}}
+@keyframes kwRay{to{transform:rotate(360deg)}}
+@keyframes kwEm{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:translate(14px,-420px)}}
+@keyframes kwRib{50%{background:#fff}}
+@media (min-width:820px) and (min-aspect-ratio:4/3){
+#end .card{grid-template-columns:1fr 6px 400px;height:calc(100dvh/var(--z,1))}
+#end.win .fr:not(.lost) .bx{width:280px}#end.lose .fr:not(.lost) .bx{width:320px}#end .fr.lost .bx{width:130px}#end.draw .fr .bx{width:200px}
+#end .fr>span{font-size:10px}#end .fr .rib{font-size:13px;bottom:6px}#end .low{gap:16px}
+#end.win h2{font-size:132px;top:34px}#end.lose h2{font-size:78px;top:44px}#end.draw h2{font-size:120px}
+.wfx .au{width:660px;height:520px;margin-left:-330px}.wfx .ck{width:640px;margin-left:-320px;height:104px}.wfx .rg{width:300px;height:64px;margin-left:-150px}
+}
+@media (prefers-reduced-motion:reduce){#end .stage,#end .bx,#end .rib,.wfx *{animation:none!important}}
 /* ---------- CUTSCENES ---------- */
 #cut{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:rgba(8,2,15,.55);backdrop-filter:blur(3px) saturate(.8);-webkit-backdrop-filter:blur(3px) saturate(.8)}
 #cut.on{display:block}
@@ -733,7 +782,7 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 </style>
 <canvas id="cs" aria-label="Attack cutscene"></canvas>
 <div id="cut" aria-live="polite"><div class="lb t"></div><div class="lb b"></div><button class="skip" id="cutSkip">SKIP ▶▶</button><div class="por l" id="cutL"></div><div class="por r" id="cutR"></div><div class="box" id="cutBox"><span class="nm" id="cutNm"></span><p id="cutTx"></p><span class="nx">▼</span></div><div class="card" id="cutCard"><h3 id="cutH"></h3><span id="cutS"></span><div class="duel" id="cutD"><i></i><i></i></div></div></div>
-<div class="ov" id="end"><div class="card"><div class="stage"><div class="top"><span id="eRnd">ROUND 1 · RESULT</span><span id="eLv">LV 2</span></div><h2 id="eT">K.O.!</h2><div class="floor"></div><div class="fr" id="eF1"><div class="bx"><i id="eI1" class="kp"></i></div><span>YOU</span></div><div class="fr" id="eF2"><div class="bx"><i id="eI2" class="kp"></i></div><span>KING K.O.</span></div></div><div class="tape"></div><div class="low"><div class="head"><div class="band" id="eP">YOU WIN BY CHECKMATE</div><div class="rank" id="eRk">RANK<b id="eR">B</b></div></div><div class="tally"><div class="row"><span id="eSl">ACCURACY</span><i></i><b id="eS">0%</b></div><div class="seg" id="eSeg"></div><div class="row"><span>MOVES</span><i></i><b id="eM">0</b></div><div class="row bri"><span>!! BRILLIANT</span><i></i><b id="eB">0</b></div><div class="row blu"><span>?? BLUNDERS</span><i></i><b id="eBl">0</b></div><div class="row" id="eBk"><span>OPENING</span><i></i><b id="eOp"></b></div><div class="row sco"><span>SCORE</span><i></i><b id="eSc">0</b></div></div><div class="cont" id="eCo"><span>CONTINUE?</span><b id="eCn">9</b></div><div class="btns"><button class="btn" id="eRe">REMATCH</button><button class="btn" id="eNew">OTHER COLOR OR LEVEL</button><div class="mini"><button id="eHof">HALL OF FAME</button><button id="eStk">STICKERS<s id="eStkN"></s></button></div></div></div></div></div>
+<div class="ov" id="end"><div class="card"><div class="stage"><div class="top"><span id="eRnd">ROUND 1 · RESULT</span><span id="eLv">LV 2</span></div><h2 id="eT">K.O.!</h2><div class="floor"></div><div class="wfx" aria-hidden="true"><i class="ry"></i><i class="sh" id="eSh"></i><svg class="bo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 0L18 16L10 20L22 40L15 43L28 66"/><path d="M88 0L80 18L90 23L77 42L86 46L72 68"/><path d="M38 0L34 12L41 15L33 30"/><path d="M64 0L69 13L61 17L70 32"/></svg><i class="au"></i><i class="rg"></i><i class="rg b"></i><svg class="ck" viewBox="0 0 200 40" aria-hidden="true"><path d="M100 6L78 14L60 12L38 24L12 26M78 14L70 30L48 38M100 6L122 15L142 12L160 25L190 24M122 15L128 31L150 38M100 6L98 22L106 38"/></svg><u style="left:32%;--d:0.9s;--s:8px;--t:2.8s"></u><u style="left:13%;--d:0.2s;--s:8px;--t:2.9s"></u><u style="left:39%;--d:2.4s;--s:4px;--t:2.4s"></u><u style="left:70%;--d:1.1s;--s:5px;--t:3.3s"></u><u style="left:35%;--d:0.6s;--s:4px;--t:3.3s"></u><u style="left:35%;--d:2.4s;--s:5px;--t:2.3s"></u><u style="left:39%;--d:1.9s;--s:6px;--t:2.1s"></u><u style="left:79%;--d:1.0s;--s:8px;--t:2.8s"></u><u style="left:24%;--d:0.7s;--s:6px;--t:2.1s"></u><u style="left:72%;--d:2.5s;--s:4px;--t:3.5s"></u><u style="left:75%;--d:2.1s;--s:6px;--t:3.4s"></u><u style="left:67%;--d:0.6s;--s:8px;--t:3.0s"></u><u style="left:57%;--d:1.4s;--s:5px;--t:2.5s"></u><u style="left:7%;--d:0.2s;--s:8px;--t:3.0s"></u><u style="left:37%;--d:1.6s;--s:8px;--t:3.1s"></u><u style="left:20%;--d:3.0s;--s:5px;--t:2.1s"></u><u style="left:27%;--d:1.9s;--s:8px;--t:2.4s"></u><u style="left:47%;--d:1.3s;--s:6px;--t:3.0s"></u><u style="left:27%;--d:2.7s;--s:4px;--t:3.3s"></u><u style="left:92%;--d:0.7s;--s:5px;--t:2.2s"></u><u style="left:24%;--d:0.9s;--s:4px;--t:2.1s"></u><u style="left:91%;--d:0.2s;--s:6px;--t:3.2s"></u></div><div class="fr" id="eF1"><div class="bx"><i id="eI1" class="kp"></i></div><span>YOU</span></div><div class="fr" id="eF2"><div class="bx"><i id="eI2" class="kp"></i></div><span>KING K.O.</span></div></div><div class="tape"></div><div class="low"><div class="head"><div class="band" id="eP">YOU WIN BY CHECKMATE</div><div class="rank" id="eRk">RANK<b id="eR">B</b></div></div><div class="tally"><div class="row"><span id="eSl">ACCURACY</span><i></i><b id="eS">0%</b></div><div class="seg" id="eSeg"></div><div class="row"><span>MOVES</span><i></i><b id="eM">0</b></div><div class="row bri"><span>!! BRILLIANT</span><i></i><b id="eB">0</b></div><div class="row blu"><span>?? BLUNDERS</span><i></i><b id="eBl">0</b></div><div class="row" id="eBk"><span>OPENING</span><i></i><b id="eOp"></b></div><div class="row sco"><span>SCORE</span><i></i><b id="eSc">0</b></div></div><div class="cont" id="eCo"><span>CONTINUE?</span><b id="eCn">9</b></div><div class="btns"><button class="btn" id="eRe">REMATCH</button><button class="btn" id="eNew">NEW MATCHUP</button><div class="mini"><button id="eHof">HALL OF FAME</button><button id="eStk">STICKERS<s id="eStkN"></s></button></div></div></div></div></div>
 
 <div class="ov x2 arc" id="hs" role="dialog" aria-label="New hi-score"><div class="aSc"><div class="px hsx">
  <div class="top"><span id="hsR">ROUND 1 · RESULT</span><span id="hsL">LV 2</span></div>
@@ -1030,7 +1079,7 @@ function impact(){document.body.classList.add('imp');setTimeout(()=>{document.bo
 
 /* eindkaart op grote schermen: hele kaart meeschalen zodat hij het scherm vult */
 const endMQ=matchMedia('(min-width:820px) and (min-aspect-ratio:4/3)');
-function fitEnd(){const c=document.querySelector('#end .card');if(!c)return;let z=1;if(endMQ.matches)z=Math.max(1,Math.min(innerWidth*.9/852,(innerHeight-60)/546));c.style.zoom=z>1.02?z.toFixed(3):''}
+function fitEnd(){const c=document.querySelector('#end .card');if(!c)return;const z=endMQ.matches?Math.max(.8,Math.min(innerWidth/900,innerHeight/560)):Math.max(1,Math.min(innerWidth/430,innerHeight/800));c.style.zoom=z.toFixed(3);c.style.setProperty('--z',z.toFixed(3))}
 addEventListener('resize',fitEnd);fitEnd();
 function fitArc(){const on=endMQ.matches;for(const o of document.querySelectorAll('.ov.arc')){if(!on){o.removeAttribute('style');continue}
  const z=innerHeight/450;o.style.cssText=`--z:${z.toFixed(4)};--w:${Math.floor(innerWidth/z)}px`}}
@@ -1219,6 +1268,7 @@ function end(fz){let r=null;if(fz)r=fz.r;else if(g.in_checkmate())r=g.turn()===p
   const me=pc,bo=pc==='w'?'b':'w';$('#eI1').className=kingPose(me,r==='win'?7:0);$('#eI2').className=kingPose(bo,r==='lose'?7:0);
   const f1=$('#eF1'),f2=$('#eF2');f1.style.setProperty('--c',me==='w'?'#ffc42e':'#a259ff');f2.style.setProperty('--c',bo==='w'?'#ffc42e':'#a259ff');f1.querySelector('span').style.color=me==='w'?'#ffc42e':'#a259ff';f2.querySelector('span').style.color=bo==='w'?'#ffc42e':'#a259ff';
   for(const f of[f1,f2]){f.classList.remove('lost');const o=f.querySelector('.rib');if(o)o.remove()}
+  $('#eSh').className='sh '+kingPose(r==='win'?me:bo,7);E.style.setProperty('--wc',(r==='win'?me:bo)==='w'?'#ffc42e':'#a259ff');
   if(r!=='draw'){const W=r==='win'?f1:f2,L=r==='win'?f2:f1;L.classList.add('lost');W.querySelector('.bx').insertAdjacentHTML('beforeend','<div class="rib">WINNER</div>')}
   const a=ac===null?null:Math.round(ac);$('#eSl').textContent=a===null?'SACRIFICES':'ACCURACY';$('#eS').textContent=a===null?sacs:a+'%';
   const n=a===null?0:Math.round(a/10),sc=a!==null&&a>=85?'#39ff14':'#ffc42e';$('#eSeg').style.display=a===null?'none':'flex';$('#eSeg').innerHTML=Array.from({length:10},(_,i)=>`<i style="${i<n?'background:'+sc:''}"></i>`).join('');
