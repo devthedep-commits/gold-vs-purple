@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CHECK ATTACK</title>
-<meta name="claude:search" content="CHECK ATTACK: playable 2D chess game against a Stockfish engine in retro arcade fighting-game style: gold vs purple pieces, health bars, VS screen, laser beams, explosions, cracks in the board, slanted callouts and an announcer voice. Tap a piece and a square to move; brilliant sacrifices get an overdrive animation. Looks like an arcade fighting game or an animated chess TikTok.">
+<meta name="claude:search" content="CHECK ATTACK: playable 2D chess game against King K.O., its own chess engine, in retro arcade fighting-game style: gold vs purple pieces, health bars, VS screen, laser beams, explosions, cracks in the board, slanted callouts and an announcer voice. Tap a piece and a square to move; brilliant sacrifices get an overdrive animation. Looks like an arcade fighting game or an animated chess TikTok.">
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1136,19 +1136,18 @@ addEventListener('resize',fitArc);fitArc();
 let typT=null;
 function dlg(tag,txt,bad){$('#dlg').classList.toggle('bad',!!bad);$('#tag').textContent=tag;const p=$('#txt');clearInterval(typT);let i=0;p.textContent='';typT=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(i%2)SFX.tick();if(i>=txt.length)clearInterval(typT)},28)}
 
-/* ---------- ENGINE ---------- */
-const SF_URL='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+/* ---------- ENGINE: eigen schaakcomputer in ko-engine.js (worker) ---------- */
 let sf=null,sfReady=false,sfCb=null,sfScore=0,useFallback=false;
-const LV={1:{skill:0,ms:150,depth:2},2:{skill:5,ms:350,depth:6},3:{skill:12,ms:700,depth:10},4:{skill:20,ms:1200,depth:16}};
+const LV={1:{skill:0,ms:150,depth:2},2:{skill:6,ms:350,depth:7},3:{skill:16,ms:700,depth:10},4:{skill:20,ms:1200,depth:64}};
 const ON_HOST=/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost:0/.test(location.hostname);
 const API=ON_HOST?'':'https://gold-vs-purple.vercel.app';
-function initSF(){try{if(ON_HOST){sf=new Worker('/engine/stockfish-19-lite-single.js')}else{const blob=new Blob([`importScripts('${SF_URL}');`],{type:'application/javascript'});sf=new Worker(URL.createObjectURL(blob))}
+function initSF(){try{sf=new Worker('ko-engine.js');
   sf.onmessage=e=>{const l=String(e.data);if(l==='uciok'){sfReady=true;sf.postMessage('isready')}
    const m=l.match(/score (cp|mate) (-?\d+)/);if(m)sfScore=m[1]==='cp'?+m[2]:(+m[2]>0?100000-+m[2]*100:-100000-+m[2]*100);
    if(l.startsWith('bestmove')&&sfCb){const mv=l.split(' ')[1];const cb=sfCb;sfCb=null;cb({uci:mv,score:sfScore})}};
   sf.onerror=()=>{useFallback=true};sf.postMessage('uci');setTimeout(()=>{if(!sfReady)useFallback=true},9000)}catch(e){useFallback=true}}
 initSF();window.__eng=()=>useFallback?'fb':sfReady?'sf':'loading';
-function engineGo(fen,lv,sm,up){const L=up&&!sm?(LV[lv+1]||{skill:20,ms:2200,depth:20}):sm?{skill:20,ms:Math.max(150,LV[lv].ms/2),depth:Math.max(5,LV[lv].depth)}:LV[lv];return new Promise(res=>{if(useFallback||!sfReady){setTimeout(()=>res(fallbackGo(fen,L,sm)),30);return}
+function engineGo(fen,lv,sm,up){const L=up&&!sm?(LV[lv+1]||{skill:20,ms:2200,depth:64}):sm?{skill:20,ms:Math.max(150,LV[lv].ms/2),depth:Math.max(5,LV[lv].depth)}:LV[lv];return new Promise(res=>{if(useFallback||!sfReady){setTimeout(()=>res(fallbackGo(fen,L,sm)),30);return}
  sfScore=0;sfCb=res;sf.postMessage('setoption name Skill Level value '+L.skill);sf.postMessage('position fen '+fen);const ms=clk.on?Math.round(Math.max(60,Math.min(L.ms,clk[fen.split(' ')[1]]/30))):L.ms;sf.postMessage(`go movetime ${ms} depth ${L.depth}${sm?' searchmoves '+sm.join(' '):''}`);
  setTimeout(()=>{if(sfCb===res){sf.postMessage('stop')}},ms+2500)})}
 /* fallback mini engine */

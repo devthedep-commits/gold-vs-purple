@@ -14,6 +14,9 @@ Speler (goud, wit) tegen Mat-Bot (paars, zwart). Live: https://gold-vs-purple.ve
 - `public/index.html` — de hele game, één bestand (~1000 regels, HTML+CSS+JS, chess.js 0.10.3 via cdnjs).
   Het script staat in een block scope `{ ... }`; variabelen zijn dus niet globaal. Voor tests met Playwright:
   maak een kopie en zet vlak voor de sluitende `}` iets als `window.__x={...}` om interne functies te bereiken.
+- `public/ko-engine.js` — eigen schaakcomputer van King K.O. (Web Worker, zelf geschreven, geen GPL-code), niveaus in `LV` in index.html.
+  Het spel in de browser gebruikt geen Stockfish meer; `public/engine/` wordt bij de build nog gemaakt voor oude open tabbladen en hoort niet in de app.
+  Stockfish draait alleen nog op de server voor het beoordelen van zetten (`api/classify`).
 - `public/audio/*.mp3` — 101 bestanden, gemaakt met ElevenLabs (stem "Arcade Announcer", Eleven v4):
   `op_*` openingsnamen (25), `sfx_*` effecten (27), `vo_*` voice lines (49).
 - `api/` — Vercel-functions: `classify` (Stockfish 19 lite + regels uit schaakroute → brilliant/great/best/…/blunder),
