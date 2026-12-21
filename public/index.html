@@ -996,7 +996,7 @@ const MUSFV=.62,MUSGV={mus_fight3:1.4};/* zachter opgenomen nummers iets harder 
 /* speellijst: elk potje een ander nummer, en na 2,5 minuut het volgende */
 const SONGS=()=>+ST.lv>=3?['mus_boss','castle','mus_fight2','mus_fight3','neon','mus_fight4','night','mus_fight5']:['mus_fight','night','mus_fight2','mus_fight3','neon','mus_fight4','slow','mus_fight5'];
 function musSong(){const L=SONGS();return L[((MUS.n||0)+Math.floor((performance.now()-(MUS.at||0))/150000))%L.length]}
-function musFile(n){const s=n==='fight'?musSong():n==='tension'?'mus_tension':'';return s.startsWith('mus_')?s:null}
+function musFile(n){const s=n==='fight'?musSong():n==='tension'?'mus_tension':n==='cab'||n==='lobby'?'mus_lobby':'';return s.startsWith('mus_')?s:null}
 function musFileOff(t){if(!MUS.fs)return;const c=ac,s=MUS.fs,gn=MUS.fg;MUS.fs=MUS.fg=MUS.fn=null;try{gn.gain.cancelScheduledValues(c.currentTime);gn.gain.setValueAtTime(gn.gain.value,c.currentTime);gn.gain.linearRampToValueAtTime(0,c.currentTime+t);s.stop(c.currentTime+t+.05)}catch(e){}}
 function musFileGo(f){if(MUS.fn===f)return;musFileOff(.5);const c=ac,o=AUD[f];try{const s=c.createBufferSource(),gn=c.createGain();s.buffer=o.buf;s.loop=true;gn.gain.setValueAtTime(0,c.currentTime);gn.gain.linearRampToValueAtTime(MUSFV*(MUSGV[f]||1),c.currentTime+.4);s.connect(gn).connect(MUS.g);s.start();MUS.fs=s;MUS.fg=gn;MUS.fn=f}catch(e){}}
 function musTick(){const c=ac;if(!c||!MUS.track)return;
@@ -1009,7 +1009,7 @@ function musTick(){const c=ac;if(!c||!MUS.track)return;
  while(MUS.next<c.currentTime+.15){if(MUS.step%16===0&&MUS.want&&MUS.want!==MUS.track){MUS.track=MUS.want;MUS.step=0;return musTick()}
   if(ST.sound&&ST.music&&!document.hidden){mV=T.vol||1;mStep(T,MUS.step,MUS.next,dur);mV=1}MUS.step=(MUS.step+1)%T.len;MUS.next+=dur}}
 function musPlay(name){const c=A();if(!MUS.g){MUS.g=c.createGain();MUS.g.gain.value=.55;MUS.g.connect(c.destination)}
- if(name!=='cab'){const f=musFile('fight');if(f)audLoad(f);audLoad('mus_tension')}
+ audLoad('mus_lobby');if(name!=='cab'){const f=musFile('fight');if(f)audLoad(f);audLoad('mus_tension')}
  if(!MUS.track){MUS.track=name;MUS.want=name;MUS.step=0;MUS.next=c.currentTime+.08}else MUS.want=name;
  if(!MUS.timer)MUS.timer=setInterval(musTick,25)}
 function musStop(){musFileOff(.3);clearInterval(MUS.timer);MUS.timer=null;MUS.track=null;MUS.want=null}
