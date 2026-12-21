@@ -1,0 +1,7 @@
+{
+  "appId": "com.checkattack.app",
+  "appName": "CHECK ATTACK",
+  "webDir": "www",
+  "backgroundColor": "#120420",
+  "ios": { "contentInset": "never", "backgroundColor": "#120420", "scrollEnabled": false }
+}

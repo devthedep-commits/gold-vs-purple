@@ -7,9 +7,11 @@
 <meta name="claude:search" content="CHECK ATTACK: playable 2D chess game against King K.O., its own chess engine, in retro arcade fighting-game style: gold vs purple pieces, health bars, VS screen, laser beams, explosions, cracks in the board, slanted callouts and an announcer voice. Tap a piece and a square to move; brilliant sacrifices get an overdrive animation. Looks like an arcade fighting game or an animated chess TikTok.">
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=VT323&display=swap" rel="stylesheet">
 <style>
+/* lettertypes zitten in het spel zelf (SIL Open Font License, zie fonts/), zodat het ook zonder internet werkt */
+@font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Russo One';src:url(fonts/russo-one.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'VT323';src:url(fonts/vt323.woff2) format('woff2');font-display:swap}
 :root{color-scheme:dark;--gold:#ffc42e;--gold2:#fff3a0;--purp:#9d4dff;--purp2:#d9b3ff;--ink:#f4ecff;--bg:#120420;--px:"Press Start 2P",monospace;--vt:"VT323",monospace;--hv:"Russo One",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:20px/1.2 var(--vt);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -755,7 +757,8 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 #mnu{background:#000;color:#fff;font-family:var(--px)}#mnu.on{display:block}
 #mnu>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #mnu::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);pointer-events:none}
-.mnS{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--z,1))}
+.mnS{position:absolute;left:50%;top:calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2);width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--z,1))}
+#safeP{position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none}
 .mnS p{margin:0}.mnLg{position:absolute;left:56px;top:34px;width:390px;height:auto;image-rendering:pixelated}
 .mnL{position:absolute;left:52px;top:310px;display:flex;flex-direction:column;align-items:flex-start}
 .mnL button{display:flex;align-items:center;gap:14px;height:58px;min-width:400px;padding:0 10px;border:0;background:none;color:#e4d8ff;font:400 21px var(--px);text-align:left;white-space:nowrap;cursor:pointer;text-shadow:-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000,0 2px 0 #000,4px 4px 0 #000}
@@ -847,7 +850,7 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
  <button class="xx" id="stkX" aria-label="Close">✕</button>
  <div class="sh"><span>STICKER BOOK</span><b id="stkN">0/38</b></div><div class="bar"><i id="stkB"></i></div><div class="tiers" id="stkTi"></div>
  <div class="body"><div class="grid" id="stkG"></div><div class="det" id="stkD"></div></div></div><i class="aGl"></i></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="vendor/chess-0.10.3.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1140,7 +1143,7 @@ function dlg(tag,txt,bad){$('#dlg').classList.toggle('bad',!!bad);$('#tag').text
 let sf=null,sfReady=false,sfCb=null,sfScore=0,useFallback=false;
 const LV={1:{skill:0,ms:150,depth:2},2:{skill:6,ms:350,depth:7},3:{skill:16,ms:700,depth:10},4:{skill:20,ms:1200,depth:64}};
 const ON_HOST=/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost:0/.test(location.hostname);
-const API=ON_HOST?'':'https://gold-vs-purple.vercel.app';
+const API=ON_HOST?'':'https://checkattack.com';
 function initSF(){try{sf=new Worker('ko-engine.js');
   sf.onmessage=e=>{const l=String(e.data);if(l==='uciok'){sfReady=true;sf.postMessage('isready')}
    const m=l.match(/score (cp|mate) (-?\d+)/);if(m)sfScore=m[1]==='cp'?+m[2]:(+m[2]>0?100000-+m[2]*100:-100000-+m[2]*100);
@@ -1276,7 +1279,24 @@ function play(m,who){const fen0=g.fen();const mv=g.move({from:m.from,to:m.to,pro
 /* ---------- BACKEND (Vercel + Supabase): Stockfish 19 + zetbeoordeling van schaakroute ---------- */
 let gid=null,lastLoss=0,lastUci=null,myMoves=[],pendingBot=Promise.resolve(),apiDown=0;
 async function api(path,body,ms=7000){if(apiDown>=2&&path==='/api/classify')return null;try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;apiDown=0;return await r.json()}catch(e){apiDown++;return null}}
-function judge(fen,mv,by){return api('/api/classify',{fen,uci:mv.from+mv.to+(mv.promotion||''),book:!!openingNow()&&g.history().length<=24,oppLoss:lastLoss,prevUci:lastUci,gameId:gid,ply:g.history().length-1,by})}
+/* zonder server (geen internet, of in de app): zelf beoordelen met een tweede King K.O.-engine */
+let jw=null,jwQ=Promise.resolve();
+function jwAsk(fen,ms){if(!jw){try{jw=new Worker('ko-engine.js')}catch(e){return Promise.resolve(null)}}
+ const p=jwQ.then(()=>new Promise(res=>{const t=setTimeout(()=>{jw.onmessage=null;res(null)},ms+4000);jw.onmessage=e=>{const l=String(e.data);if(!l.startsWith('judge '))return;clearTimeout(t);jw.onmessage=null;try{res(JSON.parse(l.slice(6)))}catch(x){res(null)}};jw.postMessage('judge '+ms+' '+fen)}));jwQ=p.catch(()=>null);return p}
+const winP=cp=>50+50*(2/(1+Math.exp(-.00368208*Math.max(-1000,Math.min(1000,cp))))-1);
+async function judgeLocal(fen,mv,by,book){const uci=mv.from+mv.to+(mv.promotion||''),sac=by==='me'&&isSac(mv),j=await jwAsk(fen,clk.on?180:320);if(!j||!j.list||!j.list.length)return null;
+ const L=j.list,b1=L[0][1],me=L.find(x=>x[0]===uci),s=me?me[1]:L[L.length-1][1]-50,b2=L.length>1?L[1][1]:b1,isBest=L[0][0]===uci||s>=b1;
+ const loss=Math.max(0,winP(b1)-winP(s)),acc=Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*loss)-3.1669));let cls;
+ const t=new Chess(fen),bs=(()=>{try{const m=t.move({from:L[0][0].slice(0,2),to:L[0][0].slice(2,4),promotion:L[0][0][4]});return m?m.san:null}catch(e){return null}})();
+ if(L.length===1)cls='best';else if(book)cls='book';
+ else if(loss<2&&sac&&winP(s)>=50&&winP(b2)<90)cls='brilliant';
+ else if(isBest&&winP(b1)-winP(b2)>=10&&winP(b1)>=40)cls='great';
+ else if(isBest||loss<.5&&b1-s<=25)cls='best';else if(loss>=5&&lastLoss>=16&&loss<=lastLoss*2&&loss>=lastLoss*.3)cls='miss';
+ else cls=loss<2?'excellent':loss<5?'good':loss<10?'inaccuracy':loss<20||winP(s)>=30?'mistake':'blunder';
+ /* al ver voor of achter: dan zegt de winkans weinig, kijk naar wat de zet echt kost; een gemiste mat telt altijd */
+ if(!isBest&&L.length>1&&cls!=='book'){const d=b1-s,r=['best','excellent','good','inaccuracy','mistake','blunder'],up=c=>{if(r.indexOf(c)>r.indexOf(cls)&&cls!=='miss')cls=c};if(b1>=9000&&s<9000)up('mistake');if(d>=500)up('mistake');else if(d>=250)up('inaccuracy');else if(d>=120)up('good')}
+ return{uci:L[0][0],bestUci:L[0][0],bestSan:isBest?null:bs,cls,epLoss:loss,loss,accuracy:cls==='book'?100:acc,missedBrilliant:false,local:true}}
+function judge(fen,mv,by){const book=!!openingNow()&&g.history().length<=24;return(apiDown>=2?Promise.resolve(null):api('/api/classify',{fen,uci:mv.from+mv.to+(mv.promotion||''),book:!!openingNow()&&g.history().length<=24,oppLoss:lastLoss,prevUci:lastUci,gameId:gid,ply:g.history().length-1,by})).then(r=>r||judgeLocal(fen,mv,by,book))}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const accOf=a=>{if(!a.length)return null;const m=a.reduce((s,x)=>s+x,0)/a.length,h=a.length/a.reduce((s,x)=>s+1/Math.max(1,x),0);return(m+h)/2};
 async function playerMove(m){if(busy||over)return;busy=true;const before=pc==='w'?evW:-evW;const fen0=g.fen();const mv=play(m,'me');if(!mv){busy=false;return}
@@ -1980,7 +2000,9 @@ const winsN=()=>ST.w!=null?ST.w:localHs().filter(x=>x.r==='win').length;
 /* ---------- HOOFDMENU ---------- */
 let mnK='';
 const MNGO=new Set(['normal','chaos','mis']);
-function mnFit(){const S=$('.mnS'),W=innerWidth,H=innerHeight,ph=W/H<1.1;S.classList.toggle('mph',ph);S.style.setProperty('--z',(ph?Math.min(W/390,H/844):Math.min(W/1280,H/720)).toFixed(4))}
+/* rand van het scherm (camera-uitsparing, thuisbalk): het menu past binnen wat vrij is */
+function safeIn(){let p=document.getElementById('safeP');if(!p){p=document.createElement('div');p.id='safeP';document.body.appendChild(p)}const c=getComputedStyle(p);return{t:parseFloat(c.height)||0,b:parseFloat(c.paddingBottom)||0}}
+function mnFit(){const S=$('.mnS'),si=safeIn(),W=innerWidth,H=innerHeight-si.t-si.b,ph=W/H<1.1;S.classList.toggle('mph',ph);S.style.setProperty('--z',(ph?Math.min(W/390,H/844):Math.min(W/1280,H/720)).toFixed(4))}
 function mnPv(k){const ph=$('.mnS').classList.contains('mph'),q=ph?.55:1,met=(x,y,s)=>`<div class="mnM" style="left:${x}%;top:${y}%">${ePx(ROCK,RP,s*q)}</div>`,it=(st,a,b,s)=>`<div class="mnIt" style="${st}">${ePx(a,b,s*q)}</div>`,go=s=>`<button class="go2" tabindex="-1">${s}</button>`,kg=(c,p)=>`<i class="${kingPose(c,p)}"></i>`;
  if(k==='normal')return`<h3>NORMAL</h3><p class="ds">JUST CHESS.<br>NO SURPRISES.</p>${kg('w',0)}${go('PLAY')}`;
  if(k==='chaos')return`<h3>CHAOS</h3><p class="ds">METEORS, CRATES,<br>BLACKOUTS.</p>${met(66,14,8)+met(6,44,6)+met(82,50,4)}${kg('b',7)}${it('left:4%;bottom:4%',BOX,BXP,2.8)+it('right:5%;bottom:5%',CN,CP,7)}${go('PLAY')}`;
@@ -2933,9 +2955,9 @@ function dmEnv(kind,cv,W,H,R,pv){const c=cv.getContext('2d'),lo=document.createE
 /* plaatje van het spel van vandaag in het menu */
 function dmPic(cv){const E=dmEnv(dmKind(),cv,628,478,Math.min(2,devicePixelRatio||1),true);E.D.t=3;E.D.run=true;E.G.bg(0);E.c.setTransform(E.R,0,0,E.R,0,0);E.c.imageSmoothingEnabled=false;E.c.drawImage(E.lo,0,0,E.w*E.S,E.h*E.S);E.D.t=9;E.G.draw(0)}
 function dmStart(){if(DM)dmStop();const kind=dmKind(),cv=document.createElement('canvas'),xb=document.createElement('button'),[nm,how,col]=DMN[kind];cv.id='dmC';xb.id='dmX';xb.textContent='MENU';xb.setAttribute('aria-label','Back to the menu');
- const iw=innerWidth,ih=innerHeight,f=iw<ih?Math.max(360/iw,700/ih,Math.min(1,430/iw)):Math.max(600/ih,Math.min(1,800/ih)),W=Math.round(iw*f),H=Math.round(ih*f);
+ const _s=safeIn(),iw=innerWidth,ih=innerHeight-_s.t-_s.b,f=iw<ih?Math.max(360/iw,700/ih,Math.min(1,430/iw)):Math.max(600/ih,Math.min(1,800/ih)),W=Math.round(iw*f),H=Math.round(ih*f);
  const E=dmEnv(kind,cv,W,H,Math.min(2,(devicePixelRatio||1)/f),false),{D,c,l,lo,w,h,S,R,ph,q,bx,by,T,box,boom,G}=E,N=kind==='ko'?6:8,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;D.G=G;DM=D;D.cv=cv;D.W=W;D.H=H;
- const size=()=>{const z=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*z+'px';cv.style.height=H*z+'px';cv.style.left=(innerWidth-W*z)/2+'px';cv.style.top=(innerHeight-H*z)/2+'px';const m=Math.max(.8,z),ox=(innerWidth-W*z)/2,oy=(innerHeight-H*z)/2;xb.style.transformOrigin=ph?'100% 0':'100% 100%';xb.style.transform='scale('+m+')';xb.style.right=ox+(ph?12:16)*z+'px';if(ph)xb.style.top=oy+112*z+'px';else xb.style.bottom=oy+14*z+'px'};
+ const size=()=>{const s=safeIn(),IH=innerHeight-s.t-s.b,z=Math.min(innerWidth/W,IH/H);cv.style.width=W*z+'px';cv.style.height=H*z+'px';cv.style.left=(innerWidth-W*z)/2+'px';cv.style.top=s.t+(IH-H*z)/2+'px';const m=Math.max(.8,z),ox=(innerWidth-W*z)/2,oy=s.t+(IH-H*z)/2;xb.style.transformOrigin=ph?'100% 0':'100% 100%';xb.style.transform='scale('+m+')';xb.style.right=ox+(ph?12:16)*z+'px';if(ph)xb.style.top=oy+112*z+'px';else xb.style.bottom=innerHeight-oy-H*z+14*z+'px'};
  const bk=document.createElement('div');bk.id='dmB';bk.className=ph?'ph':'';bk.append(cv,xb);document.body.append(bk);size();
  const vo=t=>{if(ST.voice&&!D.dead)try{sayFile(t)}catch(e){}};D.vo=vo;
  const fit=(s,z,m)=>{c.font='italic '+z+'px "Russo One"';return Math.min(z,z*m/c.measureText(s).width)};

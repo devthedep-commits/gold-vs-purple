@@ -1,0 +1,14 @@
+{
+  "name": "check-attack-app",
+  "private": true,
+  "description": "CHECK ATTACK als iPhone-app (Capacitor). De game zelf staat in ../public.",
+  "scripts": {
+    "web": "node copy-web.js",
+    "sync": "node copy-web.js && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
+  }
+}

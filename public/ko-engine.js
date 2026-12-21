@@ -206,13 +206,13 @@ const KO = (() => {
   const uci = m => sqS(m & 127) + sqS(m >> 7 & 127) + (m >> 14 & 7 ? ' pnbrq'[m >> 14 & 7] : '');
 
   /* spread: hoeveel (in honderdsten pion) de zet van de beste mag afwijken. Zo speelt een laag niveau menselijk slordig. */
-  function go({ ms = 1000, depth = 64, only = null, spread = 0, blunder = 0, rnd = Math.random, info = null } = {}) {
+  function go({ ms = 1000, depth = 64, only = null, spread = 0, blunder = 0, rnd = Math.random, info = null, all = false } = {}) {
     const t0 = now(); tEnd = t0 + ms; stop = false; nodes = 0; sp = 0; kill.fill(0); for (let i = 0; i < hist.length; i++) hist[i] >>= 3;
     const z = gen(0, false); let L = []; for (let i = 0; i < z; i++) { const m = MV[i]; if (make(m)) { undo(); if (!only || only.includes(uci(m))) L.push({ m, v: -INF, o: 0 }) } }
     if (!L.length) return null;
     for (const r of L) { make(r.m); r.o = -quiet(-INF, INF, 1); undo() } L.sort((a, b) => b.o - a.o);
     let done = L.map(r => ({ ...r, v: r.o })), dn = 0;
-    const keep = spread ? spread * 2 + 30 : 0;
+    const keep = all ? 600 : spread ? spread * 2 + 30 : 0;
     if (blunder && L.length > 3 && rnd() < blunder) depth = Math.min(depth, 1); // af en toe maar een zet vooruit kijken
     for (let d = 1; d <= depth && !stop; d++) {
       let best = -INF;
@@ -231,7 +231,7 @@ const KO = (() => {
     }
     let pickd = done[0];
     if (spread && done.length > 1 && done[0].v < MATE - 200) { let bs = -Infinity; for (const r of done) { if (r.v < done[0].v - spread * 2) continue; const s = r.v + spread * (rnd() + rnd()) * 1; if (s > bs) { bs = s; pickd = r } } }
-    return { uci: uci(pickd.m), score: pickd.v, best: uci(done[0].m), bestScore: done[0].v, depth: dn, nodes, ms: now() - t0 };
+    return { list: all ? done.map(r => [uci(r.m), r.v]) : undefined, uci: uci(pickd.m), score: pickd.v, best: uci(done[0].m), bestScore: done[0].v, depth: dn, nodes, ms: now() - t0 };
   }
   function perft(d, ply = 0) { const a = ply * 256, z = gen(ply, false); let n = 0; for (let i = a; i < z; i++) { if (!make(MV[i])) continue; n += d > 1 ? perft(d - 1, ply + 1) : 1; undo() } return n }
   const clear = () => { ttK.fill(0); ttH.fill(0); hist.fill(0) };
@@ -251,6 +251,11 @@ else {
     else if (l === 'isready') postMessage('readyok');
     else if (l.startsWith('setoption name Skill Level value ')) skill = Math.max(0, Math.min(20, +l.slice(33) || 0));
     else if (l.startsWith('position fen ')) { fen = l.slice(13); okPos = KO.load(fen) }
+    else if (l.startsWith('judge ')) {
+      /* zetbeoordeling: alle zetten met hun score, de beste eerst (mat telt als 10000) */
+      const i = l.indexOf(' ', 6), ms = +l.slice(6, i) || 300, ok = KO.load(l.slice(i + 1)), r = ok && KO.go({ ms, all: true }), M = KO.MATE;
+      postMessage('judge ' + JSON.stringify({ list: r ? r.list.map(([u, s]) => [u, Math.abs(s) > M - 200 ? Math.sign(s) * (10000 - (M - Math.abs(s))) : s]) : [] }));
+    }
     else if (l.startsWith('go')) {
       const g = k => (l.match(new RegExp(k + ' (\\d+)')) || [])[1], sm = l.split(' searchmoves ')[1], only = sm ? sm.trim().split(/\s+/) : null;
       const r = okPos && KO.go({ ms: +g('movetime') || 1000, depth: +g('depth') || 64, only, ...koStyle(skill, +fen.split(' ')[5] || 1, only) });
