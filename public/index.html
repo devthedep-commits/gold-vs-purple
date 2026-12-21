@@ -992,13 +992,13 @@ function mStep(T,st,t,dur){const bar=Math.floor(st/16),pos=st%16,ch=T.ch[bar%T.c
  if(T.drums==='soft'){if(pos===0||pos===8)mKick(t,.18);if(pos%4===2)mNoise(t,.03,.03,8000,1)}
  else{if(pos===0||pos===8||(T.drums==='drive'&&pos%4===0)||pos===10)mKick(t,.32);if(pos===4||pos===12)mNoise(t,.14,.16,2500);if(pos%2===0)mNoise(t,.03,.045,7000,1);if(T.drums==='drive'&&bar%4===3&&pos>=12)mNoise(t,.08,.1,2500)}}
 /* ElevenLabs-muziek: gevecht, eindbaas (niveau 3+) en spanning als loop; de chiptune hierboven is de terugval */
-const MUSFV=.62;
+const MUSFV=.62,MUSGV={mus_fight3:1.4};/* zachter opgenomen nummers iets harder */
 /* speellijst: elk potje een ander nummer, en na 2,5 minuut het volgende */
-const SONGS=()=>+ST.lv>=3?['mus_boss','castle','neon','night']:['mus_fight','night','neon','slow'];
+const SONGS=()=>+ST.lv>=3?['mus_boss','castle','mus_fight2','mus_fight3','neon','mus_fight4','night','mus_fight5']:['mus_fight','night','mus_fight2','mus_fight3','neon','mus_fight4','slow','mus_fight5'];
 function musSong(){const L=SONGS();return L[((MUS.n||0)+Math.floor((performance.now()-(MUS.at||0))/150000))%L.length]}
 function musFile(n){const s=n==='fight'?musSong():n==='tension'?'mus_tension':'';return s.startsWith('mus_')?s:null}
 function musFileOff(t){if(!MUS.fs)return;const c=ac,s=MUS.fs,gn=MUS.fg;MUS.fs=MUS.fg=MUS.fn=null;try{gn.gain.cancelScheduledValues(c.currentTime);gn.gain.setValueAtTime(gn.gain.value,c.currentTime);gn.gain.linearRampToValueAtTime(0,c.currentTime+t);s.stop(c.currentTime+t+.05)}catch(e){}}
-function musFileGo(f){if(MUS.fn===f)return;musFileOff(.5);const c=ac,o=AUD[f];try{const s=c.createBufferSource(),gn=c.createGain();s.buffer=o.buf;s.loop=true;gn.gain.setValueAtTime(0,c.currentTime);gn.gain.linearRampToValueAtTime(MUSFV,c.currentTime+.4);s.connect(gn).connect(MUS.g);s.start();MUS.fs=s;MUS.fg=gn;MUS.fn=f}catch(e){}}
+function musFileGo(f){if(MUS.fn===f)return;musFileOff(.5);const c=ac,o=AUD[f];try{const s=c.createBufferSource(),gn=c.createGain();s.buffer=o.buf;s.loop=true;gn.gain.setValueAtTime(0,c.currentTime);gn.gain.linearRampToValueAtTime(MUSFV*(MUSGV[f]||1),c.currentTime+.4);s.connect(gn).connect(MUS.g);s.start();MUS.fs=s;MUS.fg=gn;MUS.fn=f}catch(e){}}
 function musTick(){const c=ac;if(!c||!MUS.track)return;
  {const want=MUS.want||MUS.track,f=musFile(want),o=f&&(AUD[f]||audLoad(f));
   if(o&&o.buf){if(ST.sound&&ST.music&&!document.hidden)musFileGo(f);else musFileOff(.1);MUS.track=want;MUS.step=0;MUS.next=c.currentTime+.02;return}
