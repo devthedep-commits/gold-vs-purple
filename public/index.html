@@ -887,7 +887,9 @@ const kingPose=(c,p)=>`kp ${c} p${p}`;
 
 /* ---------- SOUND ---------- */
 let ac=null;
-function A(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();setTimeout(audPreload,0)}if(ac.state==='suspended')ac.resume();return ac}
+/* iPhone: zonder dit is alles stil als de telefoon op stil staat (Safari 16.4+) */
+function audSess(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}}audSess();
+function A(){if(!ac){audSess();ac=new(window.AudioContext||window.webkitAudioContext)();setTimeout(audPreload,0)}if(ac.state==='suspended')ac.resume();return ac}
 function tone(f,d,type='square',v=.08,f2=null,delay=0){sfxT=performance.now();if(!ST.sound)return;try{const c=A(),t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,v=.15,fq=2000,delay=0,fq2=null){sfxT=performance.now();if(!ST.sound)return;try{const c=A(),t=c.currentTime+delay,b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
  const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.setValueAtTime(fq,t);if(fq2)fl.frequency.exponentialRampToValueAtTime(fq2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(c.destination);s.start(t)}catch(e){}}
@@ -1011,7 +1013,7 @@ function mStep(T,st,t,dur){const bar=Math.floor(st/16),pos=st%16,ch=T.ch[bar%T.c
 /* ElevenLabs-muziek: gevecht, eindbaas (niveau 3+) en spanning als loop; de chiptune hierboven is de terugval */
 const MUSFV=.62,MUSGV={mus_fight3:1.4};/* zachter opgenomen nummers iets harder */
 /* speellijst: elk potje een ander nummer, en na 2,5 minuut het volgende */
-const SONGS=()=>+ST.lv>=3?['mus_boss','castle','mus_fight2','mus_fight3','neon','mus_fight4','night','mus_fight5']:['mus_fight','night','mus_fight2','mus_fight3','neon','mus_fight4','slow','mus_fight5'];
+const SONGS=()=>+ST.lv>=3?['mus_boss','mus_fight2','mus_fight3','mus_fight4','mus_fight5']:['mus_fight','mus_fight2','mus_fight3','mus_fight4','mus_fight5'];
 function musSong(){const L=SONGS();return L[((MUS.n||0)+Math.floor((performance.now()-(MUS.at||0))/150000))%L.length]}
 function musFile(n){const s=n==='fight'?musSong():n==='tension'?'mus_tension':n==='cab'||n==='lobby'?'mus_lobby':'';return s.startsWith('mus_')?s:null}
 function musFileOff(t){if(!MUS.fs)return;const c=ac,s=MUS.fs,gn=MUS.fg;MUS.fs=MUS.fg=MUS.fn=null;try{gn.gain.cancelScheduledValues(c.currentTime);gn.gain.setValueAtTime(gn.gain.value,c.currentTime);gn.gain.linearRampToValueAtTime(0,c.currentTime+t);s.stop(c.currentTime+t+.05)}catch(e){}}
@@ -1019,7 +1021,7 @@ function musFileGo(f){if(MUS.fn===f)return;musFileOff(.5);const c=ac,o=AUD[f];tr
 function musTick(){const c=ac;if(!c||!MUS.track)return;
  {const want=MUS.want||MUS.track,f=musFile(want),o=f&&(AUD[f]||audLoad(f));
   if(o&&o.buf){if(ST.sound&&ST.music&&!document.hidden)musFileGo(f);else musFileOff(.1);MUS.track=want;MUS.step=0;MUS.next=c.currentTime+.02;return}
-  musFileOff(.4)}
+  musFileOff(.4);if(f)return}
  const sg=MUS.track==='fight'?musSong():MUS.track,ky=TR[sg]?sg:MUS.track;if(MUS.ky!==ky&&(MUS.step%16===0||!TR[MUS.ky])){MUS.ky=ky;MUS.step=0}
  const T=TR[MUS.ky],dur=60/T.bpm/4;
  if(MUS.next<c.currentTime-.05)MUS.next=c.currentTime+.02;
@@ -2288,7 +2290,45 @@ body.evzom #frame{border-color:#5aff3a;box-shadow:0 0 0 3px #06200a,0 0 36px rgb
 #evB .xfuse div{flex:1;height:8px;background:#22160e;border:2px solid #000;position:relative}#evB .xfuse i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#f0d090 0 6px,#a8743a 6px 10px)}
 #evB .xbomb{position:absolute;z-index:8;transform-origin:43.75% 72%;filter:drop-shadow(0 0 var(--gl,9px) var(--gc,#ff8a1a));will-change:transform}#evB .xbomb canvas{display:block;width:100%;height:auto}#evB .xbsh{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.5);border-radius:50%;z-index:6}#evB .xbsq{position:absolute;box-sizing:border-box;z-index:5;border:3px solid #ff7a14;box-shadow:inset 0 0 calc(8px + var(--hh)*18px) #ff4a0a,0 0 calc(6px + var(--hh)*22px) #ff4a0a;transition:opacity .12s}#evB .xbsq.hit{animation:xBq .35s steps(6)}@keyframes xBq{0%{transform:scale(1.9);border-color:#fff}}#evB .xbso{position:absolute;transform:translate(-50%,-50%);image-rendering:pixelated;z-index:1;animation:xBs 7s linear forwards}@keyframes xBs{0%,55%{opacity:1}100%{opacity:0}}body.evbomb #frame{border-color:#ff7a14;box-shadow:0 0 0 3px #3b1200,0 0 34px rgba(255,110,20,.7),0 30px 50px rgba(0,0,0,.7)}body.evbhot #frame{animation:xBf .5s steps(4) infinite alternate}@keyframes xBf{to{border-color:#ff1a2a;box-shadow:0 0 0 3px #5a0008,0 0 70px rgba(255,20,20,1),0 30px 50px rgba(0,0,0,.7)}}
 #evB .xfuse.gr b{width:38px;height:30px;border-radius:0;background:#1c0a38;border-color:#ffc21a;line-height:26px;box-shadow:0 0 12px #ffc21a}#evB .xfuse.gr i{background:linear-gradient(#fff6c0,#ffc21a 50%,#b87000)}#evB .xfuse.gr.x2 i{background:linear-gradient(#fff,#ff8a1a 50%,#d4142a)}#evB .xfuse.gr.x2 b{color:#fff;background:#d4142a;animation:evBlink .5s steps(2) infinite}
-#evB .gcoin.rc{animation:xRcI .35s cubic-bezier(.3,0,.6,1.3) both}@keyframes xRcI{from{transform:translateY(-300%);opacity:0}}#evB .gcoin.rc svg{width:78%;height:auto}#evB .gcoin.rc.bye{animation:evBlink .3s steps(2) infinite}body.evrush #frame{border-color:#ffc21a;box-shadow:0 0 0 3px #3a2400,0 0 40px rgba(255,194,26,.8),0 30px 50px rgba(0,0,0,.7)}
+#evB .gcoin.rc{animation:xRcI .35s cubic-bezier(.3,0,.6,1.3) both}@keyframes xRcI{from{transform:translateY(-300%);opacity:0}}#evB .gcoin.rc svg{width:78%;height:auto}#evB .gcoin.rc.bye{animation:evBlink .3s steps(2) infinite}
+/* munt op het bord: vallen, stuiteren, echt draaien */
+.gc2{--d:.72s}
+/* schaduw op het vak: groeit en wordt donkerder terwijl de munt valt */
+.gc2 .sh{position:absolute;left:50%;bottom:12%;width:64%;height:14%;margin-left:-32%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));animation:shIn var(--d) cubic-bezier(.55,0,1,.45) both,shBob 1.2s ease-in-out var(--d) infinite alternate}
+@keyframes shIn{0%{transform:scale(.25);opacity:0}62%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.85}}
+@keyframes shBob{to{transform:scale(.82);opacity:.6}}
+/* val met zwaartekracht, plat op de landing, twee keer stuiteren */
+.gc2 .fall{position:absolute;left:2%;top:8%;width:96%;height:72%;transform-origin:50% 100%;animation:gcDrop var(--d) both}
+@keyframes gcDrop{
+ 0%{transform:translateY(-480%);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+ 56%{transform:translateY(0) scale(1,1);animation-timing-function:ease-out}
+ 63%{transform:translateY(0) scale(1.28,.66)}
+ 74%{transform:translateY(-34%) scale(.9,1.12);animation-timing-function:ease-in}
+ 84%{transform:translateY(0) scale(1.12,.86);animation-timing-function:ease-out}
+ 92%{transform:translateY(-9%) scale(.98,1.03)}
+ 100%{transform:translateY(0) scale(1)}}
+/* daarna zacht zweven */
+.gc2 .hov{width:100%;height:100%;animation:gcHov 1.2s ease-in-out var(--d) infinite alternate}
+@keyframes gcHov{to{transform:translateY(-10%)}}
+/* echte draai: 12 getekende beelden achter elkaar */
+.gc2 .win{width:100%;height:100%;overflow:hidden;filter:drop-shadow(0 0 6px rgba(255,190,0,.75))}
+.gc2 .strip{height:100%;width:1200%;background-size:100% 100%;image-rendering:pixelated;animation:gcSpin 1.1s steps(12) infinite}
+@keyframes gcSpin{to{transform:translateX(-100%)}}
+/* glinster op de munt */
+.gc2 .gl{position:absolute;right:8%;top:6%;width:30%;height:30%;opacity:0;animation:gcGl 2.6s steps(1) calc(var(--d) + .3s) infinite}
+.gc2 .gl::before,.gc2 .gl::after{content:'';position:absolute;background:#fffbe6;box-shadow:0 0 4px #fff}
+.gc2 .gl::before{left:45%;top:0;width:10%;height:100%}.gc2 .gl::after{top:45%;left:0;height:10%;width:100%}
+@keyframes gcGl{0%{opacity:1;transform:scale(.5)}4%{transform:scale(1)}8%{transform:scale(.6)}12%,100%{opacity:0}}
+/* stof en vonkjes bij de landing */
+.gc2 .sp{position:absolute;left:50%;bottom:22%;width:7%;height:7%;background:#ffe066;box-shadow:0 0 4px #ffb800;opacity:0;animation:gcSp .45s ease-out calc(var(--d)*.56) both}
+@keyframes gcSp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--x)*1cqw),calc(var(--y)*1cqw)) scale(.4)}}
+.gc2 .ring{position:absolute;left:50%;bottom:17%;width:70%;height:22%;margin-left:-35%;border:2px solid #fff3a0;border-radius:50%;opacity:0;animation:gcRing .4s ease-out calc(var(--d)*.56) both}
+@keyframes gcRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
+/* bijna weg: knipperen en kleiner worden */
+.gc2.bye .fall{animation:none}.gc2.bye .hov{animation:gcBye .3s steps(2) infinite}
+@keyframes gcBye{50%{opacity:.3;transform:scale(.85)}}
+#evB .gcoin.gc2,#evB .gcoin.gc2.bye{animation:none;container-type:size;display:block}
+body.evrush #frame{border-color:#ffc21a;box-shadow:0 0 0 3px #3a2400,0 0 40px rgba(255,194,26,.8),0 30px 50px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){.sq.zom img,body.evrage .sq img{animation:none!important}}
 #evL .tal .skp{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:400 8px var(--px);color:#8a7aaa;animation:evBlink 1s steps(2) infinite}
 `;
@@ -2463,6 +2503,15 @@ function crateOpen(c,me){const w=c.w*.86,o=eB(`<div class="crO${me?'':' k'}" sty
  setTimeout(()=>{if(!o.isConnected)return;eBurst(evB,c.x,c.y+c.h*.1,14,{c:['#d4903a','#a85f20','#6e3512'],v0:90,v1:240,g:800,up:-240,s0:6,s1:11,l0:600,l1:1000});if(me)for(let i=0;i<9;i++){const a=eB(`<div class="crC">${ePx(CN,CP,Math.max(1.6,c.w/30))}</div>`,1000),x=eR(-1.7,1.7)*c.w,h=eR(1.1,2.2)*c.h;a.style.left=c.x-8+'px';a.style.top=c.y-8+'px';a.animate([{transform:'none'},{transform:`translate(${x*.55}px,${-h}px)`,offset:.42,easing:'ease-in'},{transform:`translate(${x}px,${c.h*.5}px)`,opacity:1,offset:.9},{transform:`translate(${x}px,${c.h*.5}px)`,opacity:0}],{duration:eR(700,960),easing:'ease-out',fill:'forwards'})}},230)}
 const PLANE=["..........KK..........","..........KPK.........","KK.......KPPK.........","KPK..KKKKKKKKKKKKKK...","KPPKKGGGGGGGGGGGGGGKK.","KGGGGGGWWGGWWGGWWGGGGK","KPPKKGGGGGGGGGGGGGGKK.","KK....KKKKKPPKKKKKK...","..........KPPK........","...........KK........."];
 const SP={K:'#140a1e',G:'#ffc21a',P:'#8a4aff',H:'#7a4a08',Y:'#fff3a0',L:'#ffe28a',W:'#c8f4ff'};
+/* nieuwe munt: getekende voorkant met rand, ring en ster; 12 draaibeelden met dikte en glans */
+const FACE=["...KKKKKK...","..KYYYYYYK..",".KYWWYYYYOK.","KYWYOOOOYYOK","KYWOYYWYOYOK","KYYOYWWYOYOK","KYYOYYWYOYOK","KYYOYYYYOYOK","KYYYOOOOYOOK",".KYYYYYYOOK.","..KOOOOOOK..","...KKKKKK..."],FP={K:'#4a2600',Y:'#ffd21a',W:'#fff6c0',O:'#d88a00'};
+let STRIPu=null;const STRIP=()=>STRIPu||(STRIPu=(()=>{const N=12,S=12,F=S+4,m=document.createElement('canvas');m.width=F*N;m.height=S;const c=m.getContext('2d');
+ for(let k=0;k<N;k++){const a=k/N*Math.PI*2,cs=Math.cos(a),w=Math.max(2,Math.round(Math.abs(cs)*S)),th=Math.min(3,Math.round((1-Math.abs(cs))*3)),x0=k*F+Math.round((F-w-th)/2),side=Math.sin(a)>=0,shine=((k/N)*1.6+.1)%1;
+  for(let y=0;y<S;y++)for(let x=0;x<w;x++){let sx=Math.floor((x+.5)/w*S);if(cs<0)sx=S-1-sx;const q=FACE[y][sx];if(q==='.')continue;let col=FP[q];if(q!=='K'&&w>3&&Math.abs(x+.5-shine*w)<(w>8?1.1:.6))col='#fffbe6';c.fillStyle=col;c.fillRect(x0+(side?0:th)+x,y,1,1)}
+  if(th>0)for(let y=1;y<S-1;y++){const ex=side?x0+w:x0;c.fillStyle='#4a2600';c.fillRect(ex,y,th,1);if(y>1&&y<S-2&&th>1){c.fillStyle=y%2?'#b06a00':'#8a5200';c.fillRect(ex+(side?0:1),y,th-1,1)}}}
+ return m.toDataURL()})());
+const coinSp=[[-50,-40],[50,-45],[-70,-8],[70,-10],[-27,-58],[29,-61]].map(([x,y])=>`<i class="sp" style="--x:${x};--y:${y}"></i>`).join('');
+const coinHTML=()=>`<i class="sh"></i><i class="ring"></i>${coinSp}<div class="fall"><div class="hov"><div class="win"><div class="strip" style="background-image:url(${STRIP()})"></div></div><i class="gl"></i></div></div>`;
 const CN=["..KKKK..",".KYYYYK.","KYWYYYOK","KYWYYYOK","KYYYYYOK","KYYYYOOK",".KOOOOK.","..KKKK.."],CP={K:'#5a3200',Y:'#ffd21a',W:'#fff6c0',O:'#e09a00'};
 function dropSq(){const me=reach(pc),th=reach(EVOP),e=shuffle(evEmpty().filter(s=>'cdef'.includes(s[0])&&+s[1]>=3&&+s[1]<=6&&!(EVS.crate&&EVS.crate.sq===s)&&!(EVS.coin&&EVS.coin.sq===s)));return e.find(s=>!me.has(s)&&!th.has(s))||e.find(s=>me.has(s)&&th.has(s))||e[0]}
 async function skydrop(){const S=dropSq();if(!S)return;const sun=eS('<div class="sun"></div>');
@@ -2486,7 +2535,7 @@ async function coinDrop(){const S=dropSq();if(!S)return;const c=eC(S),b=eBR();ev
  const fc=eB(`<div class="fall" style="left:${c.x}px;top:${-b.top-40}px">${ePx(CN,CP,Math.max(4,c.w/12))}</div>`),y0=-b.top-40,t0=performance.now(),D=900;eSnd('whoosh');
  await new Promise(res=>{(function f(t){const q=Math.min(1,(t-t0)/D);let y;if(q<.7){y=y0+(c.y-y0)*(q/.7)**2}else{const u=(q-.7)/.3;y=c.y-Math.sin(u*Math.PI)*c.h*.5*(1-u*.4)}fc.style.top=y+'px';if(q<1)requestAnimationFrame(f);else res()})(t0)});
  fc.remove();eSh();try{if(!playBuf('sfx_coin',.8))tone(1319,.08,'square',.06)}catch(e){}
- const el=eB(`<div class="mk gcoin" style="${eAt(S)}">${ePx(CN,CP,4)}<span class="price c">+500</span></div>`);EVS.coin={sq:S,left:6,el};await ew(400)}
+ const el=eB(`<div class="mk gcoin gc2" style="${eAt(S)}">${coinHTML()}<span class="price c">+500</span></div>`);EVS.coin={sq:S,left:6,el};await ew(400)}
 function evGrab(k,o,mv,me){clearInterval(o.tw);o.el.remove();const c=eC(mv.to),big=k==='crate',v=big?2000:500;if(big)crateOpen(c,me);evTagOff(k);if(me)try{hit(big?'SKY DROP!':'COIN GRAB!')}catch(e){}
  if(!me){eB(`<div class="ring" style="left:${c.x}px;top:${c.y}px;--d:${c.w*3}px;--c:#a259ff"></div>`,700);eBurst(evB,c.x,c.y,18,{c:['#e0c8ff','#a259ff','#6a2aff'],v0:80,v1:220,g:500,up:-180,s0:5,s1:9,l0:700,l1:1100});eB(`<div class="pop" style="left:${c.x}px;top:${c.y-c.h*.5}px;color:#d9b3ff">KING K.O. TOOK IT</div>`,1300);{const bk=!over&&g.turn()===pc&&g.moves({verbose:true}).some(m=>m.captured&&m.to===mv.to);evTag(k,bk?'TAKE IT BACK <b>NOW!</b>':`${big?'CRATE':'COIN'} <b>LOST</b>`,'#a259ff');setTimeout(()=>evTagOff(k),bk?6000:2500)}return}
  eSh();eS(`<div class="flash" style="opacity:.3;background:#fff3a0"></div>`,250);eSnd('combo');try{playBuf('sfx_coin',.9)}catch(e){}
@@ -3200,7 +3249,7 @@ async function goldrush(){const E=EVS,R={t:30,c:[],me:0,bot:0,go:false,bt:0,wait
 const rushVal=()=>EVS.rush.t<=10?500:250,rushPrice=q=>{q.el.querySelector('.price').textContent='+'+rushVal()};
 /* munten vallen op lege vakken waar jij of hij kan komen */
 function rushCoin(R,mine){const no=new Set(R.c.map(q=>q.sq)),me=reach(pc),th=reach(EVOP),L=shuffle(evEmpty().filter(s=>!no.has(s))),s=mine&&L.find(q=>me.has(q))||(Math.random()<.45?L.find(q=>me.has(q)):Math.random()<.6?L.find(q=>th.has(q)):0)||L.find(q=>+q[1]>2&&+q[1]<7)||L[0];if(!s)return;
- const el=eB(`<div class="mk gcoin rc" style="${eAt(s)}">${ePx(CN,CP,4)}<span class="price c"></span></div>`),q={sq:s,left:eR(10,15),el};R.c.push(q);rushPrice(q);setTimeout(()=>tone(1300,.05,'square',.04),250)}
+ const el=eB(`<div class="mk gcoin rc gc2" style="${eAt(s)}">${coinHTML()}<span class="price c"></span></div>`),q={sq:s,left:eR(10,15),el};R.c.push(q);rushPrice(q);setTimeout(()=>tone(1300,.05,'square',.04),250)}
 const rushTag=R=>evTag('ru',`COINS: YOU <b>${R.me}</b> KING K.O. <b>${R.bot}</b>`,'#ffc21a');
 function rushMove(mv,me){const R=EVS.rush;xLock();if(R.done)return;const q=R.c.find(x=>x.sq===mv.to);if(!q)return;R.c.splice(R.c.indexOf(q),1);R.wait=.6;const v=rushVal();if(me)R.me++;else R.bot++;
  setTimeout(()=>{if(!EVS)return;q.el.remove();if(R.dead&&!over)return;rushTag(R);const c=eC(mv.to);eB(`<div class="ring" style="left:${c.x}px;top:${c.y}px;--d:${c.w*2.8}px;--c:${me?'#ffe066':'#a259ff'}"></div>`,700);eBurst(evB,c.x,c.y,18,{c:me?['#fff3a0','#ffd21a','#ffc21a','#e09a00']:['#e0c8ff','#a259ff','#6a2aff'],v0:100,v1:240,g:600,up:-220,s0:5,s1:9});
