@@ -182,6 +182,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="srow"><span>SOUND FX</span><button class="sw" data-k="sound" aria-pressed="true" aria-label="Sound effects"><i></i></button></div>
   <div class="srow"><span>MUSIC</span><button class="sw" data-k="music" aria-pressed="true" aria-label="Music"><i></i></button></div>
   <div class="srow"><span>ANNOUNCER</span><button class="sw" data-k="voice" aria-pressed="true" aria-label="Announcer voice"><i></i></button></div>
+  <div class="srow" id="vibRow"><span>VIBRATION</span><button class="sw" data-k="vib" aria-pressed="true" aria-label="Vibration"><i></i></button></div>
   <button class="btn sclose" id="setX">CLOSE</button>
  </div>
 </div>
@@ -934,6 +935,22 @@ let audPre=false;function audPreload(){if(audPre)return;audPre=true;const all=[.
 function playBuf(n,vol=1,when=0){sfxT=performance.now();const o=AUD[n]||audLoad(n);if(!o.buf)return null;try{const c=A(),src=c.createBufferSource(),g=c.createGain();src.buffer=o.buf;g.gain.value=vol;src.connect(g).connect(c.destination);src.start(c.currentTime+when);return src}catch(e){return null}}
 for(const k of Object.keys(SFXF)){const syn=SFX[k]||(()=>{});SFX[k]=(...a)=>{if(!ST.sound)return;const[n,v]=SFXF[k];if(!playBuf(n,v))syn(...a)}}
 for(const k of Object.keys(SFX)){const f=SFX[k];SFX[k]=(...a)=>{uiT=performance.now();return f(...a)}}
+/* ---------- ALLEEN IN DE APP: trillen, melding voor het dagspel, Game Center ---------- */
+const NAT=(()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+const capP=n=>NAT&&Capacitor.Plugins?Capacitor.Plugins[n]:null;
+if(ST.vib===undefined)ST.vib=true;
+/* eigen trilpatroon per moment (Feel, in de app); gewone tik als terugval */
+const BUZ={sel:['i','LIGHT'],move:['i','LIGHT'],cap:['i','MEDIUM'],chk:['n','WARNING'],ko:['i','HEAVY'],brill:['n','SUCCESS'],bad:['n','ERROR'],castle:['i','LIGHT'],gong:['i','HEAVY'],promo:['n','SUCCESS'],coin:['i','LIGHT'],start:['i','MEDIUM'],combo:['n','SUCCESS']};
+let buzT=0;function buzz(k){if(!NAT||!ST.vib||!BUZ[k])return;const now=performance.now();if(now-buzT<90)return;buzT=now;const F=capP('Feel');if(F){F.play({name:k}).catch(()=>{});return}const h=capP('Haptics'),b=BUZ[k];if(!h)return;try{(b[0]==='i'?h.impact({style:b[1]}):h.notification({type:b[1]})).catch(()=>{})}catch(e){}}
+for(const k of Object.keys(BUZ))if(SFX[k]){const f=SFX[k];SFX[k]=(...a)=>{buzz(k);return f(...a)}}
+/* elke dag om 18:00 een melding, behalve op een dag waarop het dagspel al gespeeld is; toestemming pas na het eerste dagspel */
+async function dmRemind(ask){const L=capP('LocalNotifications');if(!L)return;try{let p=await L.checkPermissions();if(p.display!=='granted'&&ask&&!ST.askN){ST.askN=1;save();p=await L.requestPermissions()}if(p.display!=='granted')return;
+ await L.cancel({notifications:[1,2,3,4,5,6,7].map(i=>({id:900+i}))});const now=new Date(),n=[];
+ for(let i=0;i<7;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,18,0,0);if(at<=now||(i===0&&misDone()))continue;n.push({id:901+i,title:'CHECK ATTACK',body:"Today's daily game is ready. Can you beat the clock?",schedule:{at}})}
+ if(n.length)await L.schedule({notifications:n})}catch(e){}}
+/* Game Center: scores en dagspeltijden; doet niets zolang Game Center er niet is */
+let gcOn=false;async function gcLogin(){const G=capP('GameCenter');if(!G)return;try{gcOn=!!(await G.login()).ok}catch(e){gcOn=false}}
+function gcScore(board,v){const G=capP('GameCenter');if(!G||!gcOn||!(v>0))return;G.submit({board,value:Math.round(v)}).catch(()=>{})}
 /* stem: wachtrij zodat ROUND en FIGHT niet over elkaar heen vallen */
 let voQ=[],voBusy=false;
 function voKey(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'')}
@@ -1973,7 +1990,7 @@ $('#hsIni').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;iniAt=
 $('#hsChg').onclick=()=>{iniEd=true;iniAt=0;iniDraw()};
 async function hsSubmit(){if($('#hsOk').disabled)return;const name=ini.join('');ST.ini=name;ST.named=true;save();$('#hsOk').disabled=true;const sc=endInfo.score;
  const id=endInfo.id,a=localHs(),me=a.find(x=>x.id===id);if(me){me.name=name;hsPut(a)}
- hofMe=id;lastSub={score:sc.total,rank:null};
+ hofMe=id;lastSub={score:sc.total,rank:null};gcScore('checkattack.score',sc.total);
  if(gid){const r=await api('/api/scores',{gameId:gid,name,events:sc.evn,timeFrac:sc.frac,clock:clk.on?clk.tm:0,bonus:sc.bonus},5000);if(r&&r.stored){hofMe=r.id;lastSub={score:r.score,rank:r.rank}}}
  await hofLoad();if(!hof.online){const all=hofView('all');const k=all.findIndex(x=>x.id===id);lastSub.rank=k>=0?k+1:null}
  $('#hs').classList.remove('on');$('#hsOk').disabled=false;hofTab='all';hofDraw();$('#hof').classList.add('on')}
@@ -2937,7 +2954,7 @@ const dmWeek=()=>{const t=misDay(),m=t-(t+3)%7;return[...Array(7)].map((_,i)=>({
 let DM=null,dmTop=null;
 async function dmLoad(){const d=misDay();try{const r=await fetch(API+'/api/daily?day='+d+'&who='+(ST.who||''),{signal:AbortSignal.timeout(4000)});const j=r.ok?await r.json():null;dmTop=j&&j.online?{d,...j}:null}catch(e){dmTop=null}return dmTop}
 async function dmSend(ms,day){if(!hasName())return;if(!ST.who){ST.who=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}const j=await api('/api/daily',{day,who:ST.who,name:ST.ini,ms},5000);if(j&&j.online)dmTop={d:day,...j}}
-function dmSave(ms,day){const L=new Set(ST.dgs||[]);L.add(day);ST.dgs=[...L].sort((a,b)=>a-b).slice(-60);if(!ST.dg||ST.dg.d!==day)ST.dg={d:day,ms,t:[]};const nw=!ST.dg.t.length||ms<ST.dg.ms;ST.dg.ms=nw?ms:ST.dg.ms;ST.dg.t=[...ST.dg.t,ms].sort((a,b)=>a-b).slice(0,5);save();return nw}
+function dmSave(ms,day){const L=new Set(ST.dgs||[]);L.add(day);ST.dgs=[...L].sort((a,b)=>a-b).slice(-60);if(!ST.dg||ST.dg.d!==day)ST.dg={d:day,ms,t:[]};const nw=!ST.dg.t.length||ms<ST.dg.ms;ST.dg.ms=nw?ms:ST.dg.ms;ST.dg.t=[...ST.dg.t,ms].sort((a,b)=>a-b).slice(0,5);save();gcScore('checkattack.daily',ms);setTimeout(()=>dmRemind(true),1800);return nw}
 const dmPc=new Map();
 /* alles wat een spel nodig heeft om te tekenen; pv = stilstaand plaatje in het menu */
 function dmEnv(kind,cv,W,H,R,pv){const c=cv.getContext('2d'),lo=document.createElement('canvas'),l=lo.getContext('2d');cv.width=Math.round(W*R);cv.height=Math.round(H*R);
@@ -3232,6 +3249,7 @@ async function evTally(r,sc){if(!sc||sc.total<=0)return;const T=eS('<div class="
  await ew(fast?300:2200);return T}
 
 let lt=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lt?(t-lt)/1000:.016);lt=t;drawBG(t);drawFX(dt);try{clkTick(t)}catch(e){}}
+if(!NAT)$('#vibRow')?.remove();else{setTimeout(()=>dmRemind(false),3000);setTimeout(gcLogin,2000)}
 g=new Chess();render();fxSize();requestAnimationFrame(loop);showTitle();setTimeout(warmBG,1500);
 }
 
