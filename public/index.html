@@ -814,6 +814,8 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
 #tit .go:focus-visible{outline:3px solid #ffe45a}
 #tit.go1 .go{animation-duration:.14s}
 #tit .bot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + clamp(12px,3vh,28px));display:flex;justify-content:space-between;padding:0 clamp(16px,5vw,64px);font-size:clamp(8px,1.4vmin + 2px,14px);color:#ffe45a;text-shadow:-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000,0 2px 0 #000,2px 2px 0 #000}
+#tit .insp{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + clamp(12px,3vh,28px) - 16px);transform:translateX(-50%);padding:16px 12px;font-size:clamp(8px,1.4vmin + 2px,14px);line-height:1;color:#fff;text-decoration:none;white-space:nowrap;text-shadow:-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000,0 2px 0 #000,2px 2px 0 #000}#tit .insp b{font-weight:400;color:#ff7ad9;border-bottom:2px solid currentColor;padding-bottom:3px}#tit .insp:hover b,#tit .insp:focus-visible b{color:#ffe45a}#tit .insp:focus-visible{outline:3px solid #ffe45a}
+@media (max-width:819px){#tit .insp{bottom:calc(env(safe-area-inset-bottom) + clamp(12px,3vh,28px) + 14px)}}
 @keyframes blinkI{50%{opacity:0}}
 #tit .coin{position:absolute;left:50%;top:75%;width:clamp(30px,7vmin,60px);aspect-ratio:1;opacity:0;pointer-events:none}#tit.in .coin{animation:coinD .45s cubic-bezier(.5,0,.9,.6)}#tit.in .go{visibility:hidden}
 @keyframes coinD{0%{opacity:1;transform:translate(-50%,-38vh) scaleX(1)}25%{transform:translate(-50%,-30vh) scaleX(.2)}50%{transform:translate(-50%,-20vh) scaleX(1)}75%{transform:translate(-50%,-10vh) scaleX(.2)}100%{opacity:1;transform:translate(-50%,-50%) scaleX(1)}}
@@ -825,6 +827,7 @@ body.imp #frame,body.imp #bg{filter:invert(1) grayscale(1) contrast(3)}
  <button type="button" class="go" id="titGo">INSERT COIN</button>
  <svg class="coin" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5a2a00" d="M3 0h4v1h2v2h1v4h-1v2h-2v1h-4v-1h-2v-2h-1v-4h1v-2h2z"/><path fill="#ffc42e" d="M3 1h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/><path fill="#fff0a0" d="M3 1h3v1h-2v1h-1v3h-1v-3h1z"/><path fill="#b86e00" d="M5 3h1v4h-1zM7 7h1v-4h1v4h-1v1h-1v1h-3v-1h3z"/></svg>
  <div class="bot"><span>© 2026</span><span id="titCr">CREDIT 00</span></div>
+ <a class="insp" id="titIn" href="https://x.com/arcadematechess" target="_blank" rel="noopener">INSPIRED BY <b>ARCADE MATE</b></a>
 </div>
 <style>
 
@@ -2474,6 +2477,8 @@ function showVS(){const V=$('#vs');if(ac&&ST.sound&&ST.music)musPlay('lobby');tr
  for(const b of $('#sCol').children)b.setAttribute('aria-pressed',b.dataset.v===ST.col);for(const b of $('#sLv').children)b.setAttribute('aria-pressed',b.dataset.v==ST.lv);{const t=+ST.tm||0,k=TMS.indexOf(t);$('#tmV').innerHTML=t?`${t}:00<small>EACH</small>`:'OFF';$('#tmV').classList.toggle('off',!t);const[a,b]=$('#sTm').querySelectorAll('button');a.disabled=k<=0;b.disabled=k>=TMS.length-1}
  vDrawSoon();if(!V.classList.contains('on')){V.classList.add('on')}else{for(const e of V.querySelectorAll('.vc,.vsb')){e.style.animation='none';void e.offsetWidth;e.style.animation=''}}}
 /* ---------- VS-ARENA: goud bij zonsondergang tegen paars bij nacht ---------- */
+ /* de link opent alleen de link, hij gooit geen munt in */
+ $('#titIn').onclick=$('#titIn').onkeydown=e=>e.stopPropagation();
 const vDrawSoon=()=>requestAnimationFrame(vDraw);
 const vB={k:'',a:null,b:null,em:[],fl:null};
 function vHash(n){const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)}
