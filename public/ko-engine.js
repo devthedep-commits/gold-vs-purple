@@ -226,7 +226,7 @@ const KO = (() => {
       L.sort((a, b) => b.v - a.v); done = L.map(r => ({ ...r })); dn = d;
       if (info) info(d, done[0].v, nodes);
       if (Math.abs(best) > MATE - 200 && MATE - Math.abs(best) <= d) break;
-      if (L.length === 1 && d > 4) break;
+      if (L.length === 1 && d > 4 && !all) break; // bij beoordelen wel doorrekenen
       if (now() - t0 > ms * .6) break;
     }
     let pickd = done[0];
