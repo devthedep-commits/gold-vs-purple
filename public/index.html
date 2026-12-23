@@ -4378,7 +4378,7 @@ let lvTip=0;
 function lvEnd(r){lvTip=0;const b=$('#eNew');b.textContent='NEW MATCHUP';b.classList.remove('tip');if(CHG||r==='draw')return;let s=ST.lr;if(!s||s.lv!==ST.lv)s={lv:ST.lv,n:0};s.n=r==='win'?Math.max(1,s.n+1):Math.min(-1,s.n-1);ST.lr=s;if(s.n<=-3&&ST.lv>1)lvTip=+ST.lv-1;else if(s.n>=3&&ST.lv<4)lvTip=+ST.lv+1;if(lvTip){b.textContent='TRY LEVEL '+lvTip;b.classList.add('tip');s.n=0}}
 /* ---------- FEEDBACK EN DONEREN ---------- */
 /* de betaalpagina, bijv. 'https://ko-fi.com/...'; zolang dit leeg is, is er geen donatieknop. In de app nooit: Apple keurt zo'n link af */
-const KOFI='';
+const KOFI='https://ko-fi.com/checkattack';
 const FB=$('#fbk'),DN=$('#don'),FBT={bug:'OUCH.<br>WHAT BROKE?',idea:'HIT ME.<br>WHAT SHOULD WE FIX?',love:'GO ON.<br>I CAN TAKE IT.'};let fbK='idea',fbB=false;
 const fbSay=h=>{$('#fbS').innerHTML=h},fbPose=n=>{$('#fbA').innerHTML=`<i class="${kingPose('b',n)}"></i>`};
 function fbKind(k){fbK=k;for(const b of $('#fbC').children)b.setAttribute('aria-pressed',b.dataset.k===k);fbSay(FBT[k])}
