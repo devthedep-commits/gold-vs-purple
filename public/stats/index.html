@@ -16,7 +16,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-botto
 header img{height:26px;image-rendering:pixelated;display:block}
 .live{display:flex;align-items:center;gap:8px;color:var(--t2)}.live b{color:var(--t1)}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--open)}.live.on i{background:var(--win)}
-.rng{margin-left:auto;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
+.soc{display:flex;gap:8px;margin-left:auto}.soc a{color:var(--t1);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 13px;white-space:nowrap}.soc a:hover{background:#332c46}.soc a span{color:var(--t2);margin-left:6px}
+.rng{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
 button{font:inherit;color:inherit;cursor:pointer}
 .rng button{background:none;border:0;border-radius:6px;padding:6px 11px;color:var(--t2)}
 .rng button:hover{color:var(--t1)}.rng button[aria-pressed=true]{background:#332c46;color:var(--t1)}
@@ -41,13 +42,13 @@ dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0}dt{color:va
 footer{color:var(--t2);font-size:13px;margin-top:18px}footer label{cursor:pointer}
 form{max-width:340px;margin:18vh auto;display:grid;gap:12px}form img{width:220px;margin:0 auto 6px}form input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}form button{background:var(--vis);color:#100c1a;font-weight:650;border:0;border-radius:8px;padding:11px}form p{margin:0;color:var(--t2);text-align:center;min-height:1.4em}
 @media(max-width:900px){.k1{grid-column:span 2}.card:not(.k1){grid-column:1/-1}}
-@media(max-width:560px){.k1{grid-column:span 3}.rng{margin-left:0;width:100%}.rng button{flex:auto;padding:7px 2px;font-size:13px;white-space:nowrap}#out{gap:10px}}
+@media(max-width:560px){.soc{margin-left:0;width:100%}.soc a{flex:1;text-align:center}.k1{grid-column:span 3}.rng{width:100%}.rng button{flex:auto;padding:7px 2px;font-size:13px;white-space:nowrap}#out{gap:10px}}
 </style>
 </head>
 <body>
 <form id="log" hidden><img src="/logo.png" alt="CHECK ATTACK"><input id="code" type="password" autocomplete="current-password" aria-label="Code" placeholder="Code"><button>Openen</button><p id="msg"></p></form>
 <main id="app" hidden>
-<header><img src="/logo-line.png" alt="CHECK ATTACK"><div class="live" id="live"><i></i><span></span></div><div class="rng" id="rng" role="group" aria-label="Periode"></div></header>
+<header><img src="/logo-line.png" alt="CHECK ATTACK"><div class="live" id="live"><i></i><span></span></div><nav class="soc" aria-label="Cijfers op andere sites"><a href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener">TikTok<span aria-hidden="true">↗</span></a><a href="https://www.instagram.com/accounts/insights/" target="_blank" rel="noopener">Instagram<span aria-hidden="true">↗</span></a></nav><div class="rng" id="rng" role="group" aria-label="Periode"></div></header>
 <div id="out"></div>
 <footer><label><input type="checkbox" id="me"> Mijn bezoeken in deze browser niet meetellen</label></footer>
 </main>
