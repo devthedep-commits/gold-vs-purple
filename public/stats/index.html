@@ -36,6 +36,7 @@ h2{font-size:14px;font-weight:600;margin:0 0 12px}
 .st{margin-bottom:11px}.st p{display:flex;justify-content:space-between;margin:0 0 4px}.st p small{color:var(--t2)}.bar{display:flex;gap:2px;height:12px}.bar i{border-radius:3px;min-width:2px}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--t2);font-size:12px;margin-top:10px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .scr{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th{text-align:left;color:var(--t2);font-weight:500;font-size:12px}td,th{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}td small{color:var(--t2)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:6px}
+.msg{border-top:1px solid var(--line);padding:11px 0}.msg:first-of-type{border:0;padding-top:0}.msg p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.msg div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;color:var(--t2);font-size:13px}.msg b{color:var(--t1)}.msg a{color:var(--vis)}.msg button{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px;color:var(--t2)}.msg button.ja{color:#ff9c86;border-color:#ff9c86}.inb{max-height:460px;overflow:auto}
 dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0}dt{color:var(--t2)}dd{margin:0;font-weight:600;text-align:right}
 footer{color:var(--t2);font-size:13px;margin-top:18px}footer label{cursor:pointer}
 form{max-width:340px;margin:18vh auto;display:grid;gap:12px}form img{width:220px;margin:0 auto 6px}form input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}form button{background:var(--vis);color:#100c1a;font-weight:650;border:0;border-radius:8px;padding:11px}form p{margin:0;color:var(--t2);text-align:center;min-height:1.4em}
@@ -82,12 +83,22 @@ function when(iso){const d=new Date(iso),t=new Date(),h=d.toLocaleTimeString('nl
 function last(L){if(!L.length)return none();const t=el('table'),tr=el('tr');for(const h of['Wanneer','Waar','Apparaat','Via','Tijd','Gespeeld'])tr.append(el('th','',h));t.append(el('thead','',tr));const b=el('tbody');for(const v of L){const pl=v.plays.slice(-3).map(([k,l,r])=>KD[k]+(k==='tower'?' '+l:k==='daily'?'':' LV'+l)+(r?' · '+(k==='daily'?'gehaald':RS[r]):'')).join(', ');
   b.append(el('tr','',el('td','',v.live?el('i','dot'):null,when(v.at)+' ',v.fresh?el('small','','nieuw'):null),el('td','',LD(v.country),v.city?el('small','',' '+v.city):null),el('td','',v.device+' ',el('small','',v.os)),el('td','',v.src),el('td','',dur(v.secs)),el('td','',pl||'–',v.np>3?el('small','',' +'+(v.np-3)):null)))}t.append(b);return el('div','scr',t)}
 
+const FK={bug:'Fout',idea:'Idee',love:'Compliment'}
+let box=null
+function inbox(){if(!box)return null;const w=el('div','inb');for(const m of box.list){const x=el('button','','Wissen');x.type='button';x.onclick=()=>{if(!x.classList.contains('ja')){x.classList.add('ja');x.textContent='Zeker weten?';return}x.disabled=true;mail(m.id)};let a=null;if(m.email){a=el('a','',m.email);a.href='mailto:'+encodeURIComponent(m.email).replace('%40','@')}
+  w.append(el('div','msg',el('div','',el('b','',FK[m.kind]),when(m.at),el('span','',LD(m.country)),el('span','',m.device+', '+m.os+', '+m.browser),x),el('p','',m.body),a))}
+ return card('Berichten van spelers'+(box.n?' ('+N(box.n)+')':''),'w6',box.list.length?w:none())}
+/* de kaart ververst los van de cijfers; niet terwijl iemand op 'Zeker weten?' staat */
+function inShow(){const o=$('#inb');if(!o||o.querySelector('.ja:not(:disabled)'))return;const k=inbox(),y=o.querySelector('.inb'),s=y?y.scrollTop:0;o.replaceChildren(...(k?[k]:[]));o.hidden=!k;const z=o.querySelector('.inb');if(z)z.scrollTop=s}
+async function mail(del){try{const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,del})});if(r.ok)box=await r.json()}catch(e){}if(del){const o=$('#inb');o&&o.querySelectorAll('.ja').forEach(b=>b.classList.remove('ja'))}inShow()}
 function draw(d){const c=d.cur,p=d.prev,V=c.visitors,hr=days===1,L=$('#live');L.classList.toggle('on',d.now>0);L.lastChild.replaceChildren(el('b','',N(d.now)),' nu op de site')
  const S=d.series.map(([t,a,n])=>{const x=new Date(t);return{hr,a,n,l:hr?t.slice(11)+' uur':x.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}),s:hr?t.slice(11,13):x.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}})
  const C=d.chess,dl=el('dl');for(const[a,b]of[['Nauwkeurigheid',C.acc==null?'–':nf.format(C.acc)+'%'],['Brilliant moves',N(C.brilliants)],['Great moves',N(C.greats)],['Blunders',N(C.blunders)],['Hoogste score',C.top?N(C.top.score)+' ('+C.top.name+')':'–'],['Potjes sinds het begin',N(C.ever)]])dl.append(el('dt','',a),el('dd','',b))
+ const ib=$('#inb')||el('div','w6');ib.id='inb';ib.hidden=!ib.firstChild
  $('#out').replaceChildren(
   kpi('Bezoekers',N(V),V,p&&p.visitors),kpi('Nieuwe bezoekers',N(c.fresh),c.fresh,p&&p.fresh),kpi('Tijd per bezoek',dur(c.secs),c.secs||0,p&&(p.secs||0)),kpi('Potjes',N(c.plays),c.plays,p&&p.plays),kpi('Speelt mee',P(c.players,V)),kpi('Speelt uit',P(c.done,c.plays)),
   card('Bezoekers per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.a})),'var(--vis)','bezoekers')),card('Potjes per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.n})),'var(--play)','potjes')),
+  ib,
   card('Waar komen ze vandaan','',list(d.src,V)),card('Landen','',list(d.country,V,LD)),card('Steden','',list(d.city,V)),
   card('Wat spelen ze','',res(d.kinds,k=>KD[k])),card('Niveau (Chaos en Normaal)','',res(d.levels,k=>'Level '+k)),card('The Tower','',res(d.floors,k=>'Verdieping '+k)),
   card('Apparaat','',list(d.device,V)),card('Systeem','',list(d.os,V)),card('Browser','',list(d.browser,V)),
@@ -98,7 +109,7 @@ function login(m){$('#app').hidden=true;$('#log').hidden=false;$('#msg').textCon
 async function load(){if(!key)return login();const me=++run;$('#out').classList.add('busy');let r;try{r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,days})})}catch(e){}if(me!==run)return;$('#out').classList.remove('busy')
  if(!r||r.status>=500)return $('#app').hidden?login('De cijfers zijn nu niet bereikbaar'):0
  if(!r.ok){key='';LS.set('ca-key',null);return login('Die code klopt niet')}
- const d=await r.json();if(me!==run)return;if(LS.get('ca-key')!==key){LS.set('ca-key',key);LS.set('ca-me','1')}$('#me').checked=!!LS.get('ca-me');$('#log').hidden=true;$('#app').hidden=false;noTip();draw(d)}
+ const d=await r.json();if(me!==run)return;if(LS.get('ca-key')!==key){LS.set('ca-key',key);LS.set('ca-me','1')}$('#me').checked=!!LS.get('ca-me');$('#log').hidden=true;$('#app').hidden=false;noTip();draw(d);mail()}
 $('#log').onsubmit=e=>{e.preventDefault();key=$('#code').value.trim();load()}
 $('#me').onchange=e=>LS.set('ca-me',e.target.checked?'1':null)
 rng();load();setInterval(()=>{if(!document.hidden&&!$('#app').hidden)load()},60000)
