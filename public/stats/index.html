@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>CHECK ATTACK · statistieken</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<style>
+:root{color-scheme:dark;--bg:#100c1a;--card:#191524;--line:#2c2639;--t1:#f1eef8;--t2:#a59fb5;--vis:#9887ef;--play:#d28e05;--win:#00a888;--lose:#e76624;--draw:#338ced;--open:#4a4459}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+header img{height:26px;image-rendering:pixelated;display:block}
+.live{display:flex;align-items:center;gap:8px;color:var(--t2)}.live b{color:var(--t1)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--open)}.live.on i{background:var(--win)}
+.rng{margin-left:auto;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.rng button{background:none;border:0;border-radius:6px;padding:6px 11px;color:var(--t2)}
+.rng button:hover{color:var(--t1)}.rng button[aria-pressed=true]{background:#332c46;color:var(--t1)}
+:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
+#out{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr));transition:opacity .15s}#out.busy{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;grid-column:span 2;min-width:0}
+.k1{grid-column:span 1}.w3{grid-column:span 3}.w4{grid-column:span 4}.w6{grid-column:1/-1}
+h2{font-size:14px;font-weight:600;margin:0 0 12px}
+.k1 span{color:var(--t2);font-size:13px;display:block}.k1 strong{display:block;font-size:27px;line-height:1.2;font-weight:650;margin:3px 0 2px}.k1 small{color:var(--t2);font-size:12px}
+.row{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 8px;margin:0 -8px 3px;border-radius:5px;overflow:hidden}
+.row>i{position:absolute;left:0;top:0;bottom:0;background:var(--vis);opacity:.24;border-radius:5px}
+.row span{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row b{position:relative;font-weight:600;font-variant-numeric:tabular-nums}
+.row small{color:var(--t2);font-weight:400;margin-left:7px}
+.none{color:var(--t2);margin:0}
+.ch{position:relative}.ch svg{display:block;width:100%;height:170px;overflow:visible}.ch text{fill:var(--t2);font-size:11px}.ch rect.h{fill:transparent}.ch g:hover .b,.ch g:focus .b{filter:brightness(1.25)}.ch g{outline:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#2a2438;border:1px solid #453d59;border-radius:7px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap}#tip b{display:block;font-size:15px}#tip span{color:var(--t2)}
+.st{margin-bottom:11px}.st p{display:flex;justify-content:space-between;margin:0 0 4px}.st p small{color:var(--t2)}.bar{display:flex;gap:2px;height:12px}.bar i{border-radius:3px;min-width:2px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--t2);font-size:12px;margin-top:10px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.scr{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th{text-align:left;color:var(--t2);font-weight:500;font-size:12px}td,th{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}td small{color:var(--t2)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:6px}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0}dt{color:var(--t2)}dd{margin:0;font-weight:600;text-align:right}
+footer{color:var(--t2);font-size:13px;margin-top:18px}footer label{cursor:pointer}
+form{max-width:340px;margin:18vh auto;display:grid;gap:12px}form img{width:220px;margin:0 auto 6px}form input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}form button{background:var(--vis);color:#100c1a;font-weight:650;border:0;border-radius:8px;padding:11px}form p{margin:0;color:var(--t2);text-align:center;min-height:1.4em}
+@media(max-width:900px){.k1{grid-column:span 2}.card:not(.k1){grid-column:1/-1}}
+@media(max-width:560px){.k1{grid-column:span 3}.rng{margin-left:0;width:100%}.rng button{flex:auto;padding:7px 2px;font-size:13px;white-space:nowrap}#out{gap:10px}}
+</style>
+</head>
+<body>
+<form id="log" hidden><img src="/logo.png" alt="CHECK ATTACK"><input id="code" type="password" autocomplete="current-password" aria-label="Code" placeholder="Code"><button>Openen</button><p id="msg"></p></form>
+<main id="app" hidden>
+<header><img src="/logo-line.png" alt="CHECK ATTACK"><div class="live" id="live"><i></i><span></span></div><div class="rng" id="rng" role="group" aria-label="Periode"></div></header>
+<div id="out"></div>
+<footer><label><input type="checkbox" id="me"> Mijn bezoeken in deze browser niet meetellen</label></footer>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}}
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.filter(x=>x!=null));return e}
+const sv=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+const nf=new Intl.NumberFormat('nl-NL'),N=x=>nf.format(x||0),P=(a,b)=>b?Math.round(a/b*100)+'%':'–'
+const dur=s=>{s=Math.round(s||0);return s<60?s+' s':s<3600?Math.floor(s/60)+' m '+String(s%60).padStart(2,'0')+' s':Math.floor(s/3600)+' u '+Math.floor(s%3600/60)+' m'}
+const land=new Intl.DisplayNames('nl',{type:'region'}),LD=c=>{if(!c||c==='?')return'Onbekend';let n=c;try{n=land.of(c)}catch(e){}return String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))+' '+n}
+const KD={chaos:'Chaos',normal:'Normaal',tower:'The Tower',daily:'Dagspel'},RS={win:'gewonnen',lose:'verloren',draw:'gelijk'}
+const RG=[[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[0,'Alles']]
+let key=decodeURIComponent(location.hash.slice(1))||LS.get('ca-key')||'',days=RG.some(r=>r[0]===+LS.get('ca-days'))&&LS.get('ca-days')!==null?+LS.get('ca-days'):7,run=0
+if(location.hash)history.replaceState(null,'',location.pathname)
+
+function tip(e,big,small){const t=$('#tip');t.replaceChildren(el('b','',big),el('span','',small));t.style.display='block';const r=e.currentTarget.getBoundingClientRect(),w=t.offsetWidth;t.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';t.style.top=Math.max(6,r.top-t.offsetHeight-6)+'px'}
+const noTip=()=>$('#tip').style.display='none'
+const card=(h,c,...k)=>el('section','card '+(c||''),el('h2','',h),...k)
+const none=()=>el('p','none','Nog niets')
+function kpi(name,val,cur,prev){let d=null;if(prev!=null){const x=cur-prev,p=prev?Math.round(x/prev*100):null;d=x===0?'gelijk aan ervoor':(x>0?'▲ ':'▼ ')+(p===null?'was 0':Math.abs(p)+'%')+' t.o.v. ervoor'}return el('section','card k1',el('span','',name),el('strong','',val),d?el('small','',d):null)}
+function list(rows,tot,name){if(!rows.length)return none();const mx=Math.max(...rows.map(r=>r[1])),b=el('div');for(const[k,n]of rows){const i=el('i');i.style.width=n/mx*100+'%';b.append(el('div','row',i,el('span','',name?name(k):k==='?'?'Onbekend':k),el('b','',N(n),el('small','',P(n,tot)))))}return b}
+function bars(pts,col,unit,every){const W=520,H=170,L=30,B=20,T=8,mx=Math.max(4,...pts.map(p=>p.v)),st=[1,2,5,10,20,25,50,100,200,250,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,1e6].find(s=>mx/s<=4)||mx,top=Math.ceil(mx/st)*st,s=sv('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':unit+' per '+(pts.length&&pts[0].hr?'uur':'dag')}),y=v=>T+(H-T-B)*(1-v/top),bw=(W-L)/pts.length
+ for(let v=0;v<=top;v+=st){s.append(sv('line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:'#2c2639','vector-effect':'non-scaling-stroke'}))}
+ pts.forEach((p,i)=>{const g=sv('g',{tabindex:0,'aria-label':p.l+': '+p.v+' '+unit}),w=Math.max(1,Math.min(28,bw-2)),x=L+i*bw+(bw-w)/2,h=y(0)-y(p.v),r=Math.min(4,w/2,h);if(p.v)g.append(sv('path',{class:'b',fill:col,d:`M${x} ${y(0)}v${-(h-r)}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}v${h-r}z`}));g.append(sv('rect',{class:'h',x:L+i*bw,y:T,width:bw,height:H-T-B}))
+  const f=e=>tip(e,N(p.v)+' '+unit,p.l);g.addEventListener('pointerenter',f);g.addEventListener('focus',f);g.addEventListener('pointerleave',noTip);g.addEventListener('blur',noTip);s.append(g)})
+ const box=el('div','ch',s);const fit=()=>{const k=box.clientWidth/W;if(!k)return;s.querySelectorAll('text').forEach(e=>e.remove());const px=x=>x;for(let v=0;v<=top;v+=st){const t=sv('text',{x:0,y:0,transform:`translate(${L-6} ${y(v)+4}) scale(${1/k} 1)`,'text-anchor':'end'},N(v));s.append(t)}
+  const n=Math.max(1,Math.ceil(pts.length/Math.max(2,Math.floor(box.clientWidth/62))));pts.forEach((p,i)=>{if((pts.length-1-i)%n)return;s.append(sv('text',{transform:`translate(${px(L+(i+.5)*bw)} ${H-4}) scale(${1/k} 1)`,'text-anchor':'middle'},p.s))})};new ResizeObserver(fit).observe(box);return box}
+const legend=()=>{const l=el('div','lg');for(const[c,n]of[['win','Gewonnen'],['lose','Verloren'],['draw','Gelijk'],['open','Niet uitgespeeld']]){const i=el('i');i.style.background=`var(--${c})`;l.append(el('span','',i,n))}return l}
+function res(rows,name){if(!rows.length)return none();const b=el('div'),mx=Math.max(...rows.map(r=>r.n));for(const r of rows){const o=r.n-r.win-r.lose-r.draw,bar=el('div','bar');bar.style.width=Math.max(4,r.n/mx*100)+'%';for(const[c,n,t]of[['win',r.win,'gewonnen'],['lose',r.lose,'verloren'],['draw',r.draw,'gelijk'],['open',o,'niet uitgespeeld']])if(n){const i=el('i');i.style.flex=n;i.style.background=`var(--${c})`;i.tabIndex=0;i.setAttribute('aria-label',n+' '+t);const f=e=>tip(e,N(n)+' '+t,name(r.k)+' · '+P(n,r.n));i.onpointerenter=i.onfocus=f;i.onpointerleave=i.onblur=noTip;bar.append(i)}
+  const fin=r.win+r.lose+r.draw;b.append(el('div','st',el('p','',el('span','',name(r.k)),el('span','',N(r.n)+' ',el('small','',r.k==='daily'?P(r.win,r.n)+' gehaald':fin?P(r.win,fin)+' gewonnen':''))),bar))}b.append(legend());return b}
+function when(iso){const d=new Date(iso),t=new Date(),h=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?h:d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+h}
+function last(L){if(!L.length)return none();const t=el('table'),tr=el('tr');for(const h of['Wanneer','Waar','Apparaat','Via','Tijd','Gespeeld'])tr.append(el('th','',h));t.append(el('thead','',tr));const b=el('tbody');for(const v of L){const pl=v.plays.slice(-3).map(([k,l,r])=>KD[k]+(k==='tower'?' '+l:k==='daily'?'':' LV'+l)+(r?' · '+(k==='daily'?'gehaald':RS[r]):'')).join(', ');
+  b.append(el('tr','',el('td','',v.live?el('i','dot'):null,when(v.at)+' ',v.fresh?el('small','','nieuw'):null),el('td','',LD(v.country),v.city?el('small','',' '+v.city):null),el('td','',v.device+' ',el('small','',v.os)),el('td','',v.src),el('td','',dur(v.secs)),el('td','',pl||'–',v.np>3?el('small','',' +'+(v.np-3)):null)))}t.append(b);return el('div','scr',t)}
+
+function draw(d){const c=d.cur,p=d.prev,V=c.visitors,hr=days===1,L=$('#live');L.classList.toggle('on',d.now>0);L.lastChild.replaceChildren(el('b','',N(d.now)),' nu op de site')
+ const S=d.series.map(([t,a,n])=>{const x=new Date(t);return{hr,a,n,l:hr?t.slice(11)+' uur':x.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}),s:hr?t.slice(11,13):x.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}})
+ const C=d.chess,dl=el('dl');for(const[a,b]of[['Nauwkeurigheid',C.acc==null?'–':nf.format(C.acc)+'%'],['Brilliant moves',N(C.brilliants)],['Great moves',N(C.greats)],['Blunders',N(C.blunders)],['Hoogste score',C.top?N(C.top.score)+' ('+C.top.name+')':'–'],['Potjes sinds het begin',N(C.ever)]])dl.append(el('dt','',a),el('dd','',b))
+ $('#out').replaceChildren(
+  kpi('Bezoekers',N(V),V,p&&p.visitors),kpi('Nieuwe bezoekers',N(c.fresh),c.fresh,p&&p.fresh),kpi('Tijd per bezoek',dur(c.secs),c.secs||0,p&&(p.secs||0)),kpi('Potjes',N(c.plays),c.plays,p&&p.plays),kpi('Speelt mee',P(c.players,V)),kpi('Speelt uit',P(c.done,c.plays)),
+  card('Bezoekers per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.a})),'var(--vis)','bezoekers')),card('Potjes per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.n})),'var(--play)','potjes')),
+  card('Waar komen ze vandaan','',list(d.src,V)),card('Landen','',list(d.country,V,LD)),card('Steden','',list(d.city,V)),
+  card('Wat spelen ze','',res(d.kinds,k=>KD[k])),card('Niveau (Chaos en Normaal)','',res(d.levels,k=>'Level '+k)),card('The Tower','',res(d.floors,k=>'Verdieping '+k)),
+  card('Apparaat','',list(d.device,V)),card('Systeem','',list(d.os,V)),card('Browser','',list(d.browser,V)),
+  card('Drukste uren','w4',bars(d.hours.map((v,h)=>({v,hr:1,l:h+':00 tot '+(h+1)+':00',s:String(h)})),'var(--vis)','bezoeken')),card('Schaken','',dl),
+  card('Laatste bezoeken','w6',last(d.last)))}
+function rng(){$('#rng').replaceChildren(...RG.map(([n,t])=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',n===days);b.onclick=()=>{days=n;LS.set('ca-days',n);rng();load()};return b}))}
+function login(m){$('#app').hidden=true;$('#log').hidden=false;$('#msg').textContent=m||'';$('#code').focus()}
+async function load(){if(!key)return login();const me=++run;$('#out').classList.add('busy');let r;try{r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,days})})}catch(e){}if(me!==run)return;$('#out').classList.remove('busy')
+ if(!r||r.status>=500)return $('#app').hidden?login('De cijfers zijn nu niet bereikbaar'):0
+ if(!r.ok){key='';LS.set('ca-key',null);return login('Die code klopt niet')}
+ const d=await r.json();if(me!==run)return;if(LS.get('ca-key')!==key){LS.set('ca-key',key);LS.set('ca-me','1')}$('#me').checked=!!LS.get('ca-me');$('#log').hidden=true;$('#app').hidden=false;noTip();draw(d)}
+$('#log').onsubmit=e=>{e.preventDefault();key=$('#code').value.trim();load()}
+$('#me').onchange=e=>LS.set('ca-me',e.target.checked?'1':null)
+rng();load();setInterval(()=>{if(!document.hidden&&!$('#app').hidden)load()},60000)
+</script>
+</body>
+</html>
