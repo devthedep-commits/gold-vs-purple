@@ -81,7 +81,7 @@ function res(rows,name){if(!rows.length)return none();const b=el('div'),mx=Math.
   const fin=r.win+r.lose+r.draw;b.append(el('div','st',el('p','',el('span','',name(r.k)),el('span','',N(r.n)+' ',el('small','',r.k==='daily'?P(r.win,r.n)+' gehaald':fin?P(r.win,fin)+' gewonnen':''))),bar))}b.append(legend());return b}
 function when(iso){const d=new Date(iso),t=new Date(),h=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?h:d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+h}
 function last(L){if(!L.length)return none();const t=el('table'),tr=el('tr');for(const h of['Wanneer','Waar','Apparaat','Via','Tijd','Gespeeld'])tr.append(el('th','',h));t.append(el('thead','',tr));const b=el('tbody');for(const v of L){const pl=v.plays.slice(-3).map(([k,l,r])=>KD[k]+(k==='tower'?' '+l:k==='daily'?'':' LV'+l)+(r?' · '+(k==='daily'?'gehaald':RS[r]):'')).join(', ');
-  b.append(el('tr','',el('td','',v.live?el('i','dot'):null,when(v.at)+' ',v.fresh?el('small','','nieuw'):null),el('td','',LD(v.country),v.city?el('small','',' '+v.city):null),el('td','',v.device+' ',el('small','',v.os)),el('td','',v.src),el('td','',dur(v.secs)),el('td','',pl||'–',v.np>3?el('small','',' +'+(v.np-3)):null)))}t.append(b);return el('div','scr',t)}
+  b.append(el('tr','',el('td','',v.live?el('i','dot'):null,when(v.at)+' ',v.fresh?el('small','','nieuw'):null),el('td','',LD(v.country)),el('td','',v.device+' ',el('small','',v.os)),el('td','',v.src),el('td','',dur(v.secs)),el('td','',pl||'–',v.np>3?el('small','',' +'+(v.np-3)):null)))}t.append(b);return el('div','scr',t)}
 
 const FK={bug:'Fout',idea:'Idee',love:'Compliment'}
 let box=null
@@ -99,7 +99,7 @@ function draw(d){const c=d.cur,p=d.prev,V=c.visitors,hr=days===1,L=$('#live');L.
   kpi('Bezoekers',N(V),V,p&&p.visitors),kpi('Nieuwe bezoekers',N(c.fresh),c.fresh,p&&p.fresh),kpi('Tijd per bezoek',dur(c.secs),c.secs||0,p&&(p.secs||0)),kpi('Potjes',N(c.plays),c.plays,p&&p.plays),kpi('Speelt mee',P(c.players,V)),kpi('Speelt uit',P(c.done,c.plays)),
   card('Bezoekers per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.a})),'var(--vis)','bezoekers')),card('Potjes per '+(hr?'uur':'dag'),'w3',bars(S.map(x=>({...x,v:x.n})),'var(--play)','potjes')),
   ib,
-  card('Waar komen ze vandaan','',list(d.src,V)),card('Landen','',list(d.country,V,LD)),card('Steden','',list(d.city,V)),
+  card('Waar komen ze vandaan','w3',list(d.src,V)),card('Landen','w3',list(d.country,V,LD)),
   card('Wat spelen ze','',res(d.kinds,k=>KD[k])),card('Niveau (Chaos en Normaal)','',res(d.levels,k=>'Level '+k)),card('The Tower','',res(d.floors,k=>'Verdieping '+k)),
   card('Apparaat','',list(d.device,V)),card('Systeem','',list(d.os,V)),card('Browser','',list(d.browser,V)),
   card('Drukste uren','w4',bars(d.hours.map((v,h)=>({v,hr:1,l:h+':00 tot '+(h+1)+':00',s:String(h)})),'var(--vis)','bezoeken')),card('Schaken','',dl),
