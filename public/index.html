@@ -1037,6 +1037,16 @@ body.twr .ctl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr)}
 @media (min-width:640px) and (max-height:480px) and (min-aspect-ratio:1/1){.fd .bar{height:46px}.fd .bar button{height:34px}.fd .bd{padding:10px 18px}.fd .col{gap:8px}#fbk .kk{gap:16px}#fbk .av{height:42dvh}#fbk textarea{height:92px}#fbk .ch button{min-height:38px}#fbk input{height:42px}.fd .go5{min-height:44px}#don .dr{width:300px;padding:12px;gap:10px}#don .sl div{height:118px;padding-top:10px;gap:9px}#don .sl i{height:38px}#don .rt{height:34px}}
 @media (max-height:640px) and (max-width:639px){.fd .bd{gap:12px;padding:12px 16px}#fbk .av{width:92px;height:86px}#fbk .av .kp{width:118px;left:-17px}#fbk .bub{margin-bottom:10px}#fbk textarea{height:110px}#don .sl div{height:112px;padding-top:10px;gap:8px}#don .sl i{height:36px}}
 @media (prefers-reduced-motion:reduce){.fd *{animation:none!important}}
+/* promotie: choose your fighter */
+#pk{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(8,2,20,.72)}#pk.on{display:grid}
+#pk .w{width:min(94vw,560px);background:#170838;border:4px solid #000;outline:3px solid var(--gold);box-shadow:0 0 40px rgba(255,196,46,.45);padding:20px 14px 16px;text-align:center;box-sizing:border-box;animation:pkI .16s ease-out}
+@keyframes pkI{from{transform:scale(.86);opacity:0}}@media (prefers-reduced-motion:reduce){#pk .w{animation:none}}
+#pk h3{margin:0 0 20px;font:italic 400 clamp(23px,6.6vw,34px)/1 var(--hv);color:#ffe066;text-shadow:3px 3px 0 #000;letter-spacing:.01em}
+#pk .r{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#pk button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;position:relative;background:linear-gradient(#43239a,#1f0d57);border:3px solid #000;outline:2px solid #7a4be0;padding:10px 0 9px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#pk img{width:88%;margin:0 auto 8px;display:block;image-rendering:pixelated}#pk span{font:400 clamp(8px,2.2vw,11px)/1 var(--px);color:#e9dcff}
+#pk button.on{outline:3px solid #ffe066;background:linear-gradient(#ffb81f,#a34a00);transform:translateY(-6px);box-shadow:0 8px 0 #000}#pk button.on span{color:#fff}
+#pk button.on::before{content:'1P';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:400 9px/1 var(--px);background:#ff2a4d;color:#fff;border:2px solid #000;padding:4px 5px}
 /* in het menu */
 .mnP[data-k=shop]{border-color:#ffc42e;background:#0f0622}.mnP[data-k=shop] #mnS5{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.mnP[data-k=shop]::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(rgba(4,2,20,.72),transparent 40%,transparent 55%,rgba(4,2,20,.92))}
 .mnP .nx5{position:absolute;z-index:5;left:24px;bottom:26px;width:330px;font-size:12px;line-height:1.7}.mnP .nx5 u{display:block;height:16px;margin-top:6px;background:#241046;border:3px solid #000;box-shadow:0 0 0 2px #ffc42e;text-decoration:none}.mnP .nx5 u i{display:block;height:100%;background:linear-gradient(#fff3a0,#ffc42e 50%,#e07a00)}.mnP[data-k=shop] .go2{left:auto;right:24px;transform:none}
@@ -1517,7 +1527,7 @@ const star=(R,q)=>Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,v=i%2?q:(i%
 const glyph=(n,P)=>{if(n==='hit')return[20,20,`<polygon points="${star(12,6.4)}" fill="#0a0214"/><polygon points="${star(9.6,5)}" fill="#ffd21a"/><polygon points="${star(6.6,3.6)}" fill="#fff"/>`];
  const R=G[n],W=Math.max(...R.map(r=>r.length)),H=R.length,c={k:'#0a0214',c:P[0],w:'#fff',d:P[1]},vol=/skl|clk|shd|hom|boek/.test(n);let p='',s='';
  R.forEach((r,y)=>[...r].forEach((q,x)=>{if(!c[q]||(q==='k'&&!vol))return;p+=`M${x} ${y}h1v1h-1z`;s+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${c[q]}"/>`}));return[W,H,s,p]};
-const scene=(t,P,swap)=>(S[t]||S[P.k]||S._).map(([k,x,b,s,mv,dl=0,r=0,fl,o])=>{let w=s,h=s,body;
+const scene=(t,P,swap)=>(S[t]||S[P.k]||S._).map(([k,x,b,s,mv,dl=0,r=0,fl,o])=>{if(t==='PROMOTION!'&&k==='wq'&&curMv&&curMv.promotion)k='w'+curMv.promotion;let w=s,h=s,body;
  if(/^[wb][pnbrqk]$/.test(k)){const id=swap?(k[0]==='w'?'b':'w')+k[1]:k;w=h=s*80/68;b+=s*6/68;body=`<img src="${PO[id]||PIMG[id]}" alt="">`}
  else{const[W,H,g,p]=glyph(k,P),u=W/s;h=s*H/W;body=`<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" style="overflow:visible">${p?`<path d="${p}" fill="#fff" stroke="#fff" stroke-width="${u*7}"/><path d="${p}" fill="#0a0214" stroke="#0a0214" stroke-width="${u*4}"/>`:''}${g}</svg>`}
  return`<span class="zi ${mv}" data-d="${dl}" style="left:${(x-w/2).toFixed(1)}px;top:${(b-h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--r:${r}deg"><span style="${o?`opacity:${o};`:''}${fl?'transform:scaleX(-1)':''}">${body}</span></span>`}).join('');
@@ -1644,6 +1654,11 @@ function see(c, sq) {
   c.undo()
   return Math.max(0, v)
 }
+/* ligt er iets voor het oprapen: wint deze zet meteen minstens een heel stuk, ook als er wordt teruggeslagen? */
+function freebie(fen, uci) {
+  const c = new Chess(fen), m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
+  return !!m && !!m.captured && SV[m.captured] + (m.promotion ? 8 : 0) - see(c, m.to) >= 3
+}
 /* geeft de velden terug waar je bewust minstens een kwaliteit (2 punten) weggeeft: { sq, net, old } */
 function sacInfo(fen, uci) {
   const c = new Chess(fen), me = c.turn(), m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
@@ -1743,8 +1758,8 @@ for(const e of ev)try{hit(e[0])}catch(x){}
 function play(m,who){const fen0=g.fen();const mv=g.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(!mv)return null;mv.fen0=fen0;curMv=mv;hist.push(mv);if(mv.captured)capt[mv.color].push(mv.captured);if(BS&&BS.i===6){const u=bsShift(g,mv);if(u){mv.shift=mv.captured;evCommit(u)}}
  last={from:mv.from,to:mv.to,c:mv.color,badge:null};sel=null;hintSq=null;render();let tr=null;try{tr=tradeStep(mv)}catch(e){}mv.slot=openSlot(MOVE_MS+80,who==='me'?2200:1900);if(tr&&tr.mute&&slot)slot.mute=true;onMoveFX(mv,who);musMood();chkOpen();for(const[t,c,v]of analyse(mv))if(!(t==='WHIP CRACK!'&&tr&&(tr.mute||tr.q)))callout(t,c,v);
  if(tr&&tr.t)callout(tr.t,'',tr.t.replace(/[!?]/g,'').toLowerCase(),tr.sub,PRI[tr.t],()=>{flashC('#fff');shake()});
- if(tr&&tr.late&&tr.late.n===hist.length-1&&ruFree(2)){callout('WHIP CRACK!','red','Whip crack!');if(tr.late.by!==pc&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;cutLater(cutQueen)}}
- try{miniEvents(mv,who)}catch(e){}if(who==='me')try{stkMove(mv)}catch(e){console.error(e)}if(who==='bot'){turnT=performance.now();if(mv.captured==='q'&&/q/i.test(g.fen().split(' ')[0])&&!(mv.piece==='q'&&g.moves({verbose:true}).some(m=>m.to===mv.to))&&!(tr&&(tr.mute||tr.q))&&!fired.cutQ&&!g.in_checkmate()){fired.cutQ=1;cutLater(cutQueen)}else{try{if(!fired.cutD&&ruFree(2)&&!mv.promotion&&!mv.shift&&mv.captured!=='q'&&myN()-(fired.cAt??-9)>=5&&mat(pc)-mat(pc==='w'?'b':'w')<=-400&&!g.game_over()){fired.cutD=1;cutLater(cutDown)}}catch(e){}}}try{evMove(mv,who)}catch(e){console.error(e)}if(BS)try{bsMv(mv,who==='me')}catch(e){console.error(e)}try{cutPick(mv,who)}catch(e){console.error(e)}if(!(tr&&tr.mute))try{csCapture(mv)}catch(e){}return mv}
+ if(tr&&tr.late&&tr.late.n===hist.length-1&&ruFree(2)){callout('WHIP CRACK!','red','Whip crack!');if(tr.late.by!==pc&&!fired.cutQ&&!g.in_checkmate()&&cutMay('queen')){fired.cutQ=1;cutLater(cutQueen)}}
+ try{miniEvents(mv,who)}catch(e){}if(who==='me')try{stkMove(mv)}catch(e){console.error(e)}if(who==='bot'){turnT=performance.now();if(mv.captured==='q'&&/q/i.test(g.fen().split(' ')[0])&&!(mv.piece==='q'&&g.moves({verbose:true}).some(m=>m.to===mv.to))&&!(tr&&(tr.mute||tr.q))&&!fired.cutQ&&!g.in_checkmate()&&cutMay('queen')){fired.cutQ=1;cutLater(cutQueen)}else{try{if(!fired.cutD&&ruFree(2)&&!mv.promotion&&!mv.shift&&mv.captured!=='q'&&cutMay('down')&&mat(pc)-mat(pc==='w'?'b':'w')<=-400&&!g.game_over()){fired.cutD=1;cutLater(cutDown)}}catch(e){}}}try{evMove(mv,who)}catch(e){console.error(e)}if(BS)try{bsMv(mv,who==='me')}catch(e){console.error(e)}try{cutPick(mv,who)}catch(e){console.error(e)}if(!(tr&&tr.mute))try{csCapture(mv)}catch(e){}return mv}
 /* ---------- BACKEND (Vercel + Supabase): Stockfish 19 + zetbeoordeling van schaakroute ---------- */
 let gid=null,lastLoss=0,lastUci=null,myMoves=[],pendingBot=Promise.resolve(),apiDown=0;
 async function api(path,body,ms=7000){if(apiDown>=2&&path==='/api/classify')return null;try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;apiDown=0;return await r.json()}catch(e){apiDown++;return null}}
@@ -1771,7 +1786,7 @@ async function judgeLocal(fen,mv,by,book){const uci=mv.from+mv.to+(mv.promotion|
  let sac=false;if(L.length>2&&!mv.promotion&&(winP(b2)<(isBest?97:90)||s>=9000))try{const mate=isBest&&s>=9000,gap=winP(b1)-winP(b2);if(sacInfo(fen,uci).some(o=>!o.old||isBest&&(gap>=5||mate))){const u=new Chess(fen);u.move({from:mv.from,to:mv.to,promotion:mv.promotion});const k=await jwAsk(u.fen(),clk.on?450:950),z=k&&k.list&&k.list.length?-k.list[0][1]:s;sac=winP(z)>=45&&winP(b1)-winP(z)<7;if(sac){loss=Math.max(0,winP(b1)-winP(z));acc=Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*loss)-3.1669))}}}catch(e){}
  if(L.length===1)cls='best';else if(sac&&(!book||isBest))cls='brilliant';else if(book)cls='book';
  else if(isBest&&winP(b1)-winP(b2)>=10&&winP(b1)>=40)cls='great';
- else if(isBest||loss<.5&&b1-s<=25)cls='best';else if(loss>=5&&lastLoss>=16&&loss<=lastLoss*2&&loss>=lastLoss*.3)cls='miss';
+ else if(isBest||loss<.5&&b1-s<=25)cls='best';else if(loss>=5&&lastLoss>=20&&loss<=lastLoss*2&&loss>=lastLoss*.3&&(b1>=9997||freebie(fen,L[0][0])))cls='miss';
  else cls=loss<2?'excellent':loss<5?'good':loss<10?'inaccuracy':loss<20||winP(s)>=30?'mistake':'blunder';
  /* al ver voor of achter: dan zegt de winkans weinig, kijk naar wat de zet echt kost; een gemiste mat telt altijd */
  if(!isBest&&L.length>1&&cls!=='book'&&cls!=='brilliant'){const d=b1-s,r=['best','excellent','good','inaccuracy','mistake','blunder'],up=c=>{if(r.indexOf(c)>r.indexOf(cls)&&cls!=='miss')cls=c};if(b1>=9000&&s<9000)up('mistake');if(d>=500)up('mistake');else if(d>=250)up('inaccuracy');else if(d>=120)up('good')}
@@ -1976,7 +1991,7 @@ function playCut(steps,done){if(cutOn)return;cutOn=true;bzOff();const C=$('#cut'
  setTimeout(next,380)}
 const TAUNT=['This board is too small for two kings.','A thousand games. Not one lost.','My fists are heavy. My moves are heavier.','Round {n}. The crown stays here.','Your king already shakes.','I have studied every opening. Twice.'];
 const REPLY=['Nice crown. Shame about the openings.','I brought snacks and a plan.','Big crown. Small ideas.','Watch the queen. Watch it closely.','K.O.? Good name. Also the result.'];
-function cutIntro(done){const n=ST.games+1;playCut([{card:'A CHALLENGER APPEARS',sub:'KING K.O. · LV '+ST.lv,duel:1,ms:2100},{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}],done)}
+let introN=0;function cutIntro(done){if(introN++%2)return done&&done();const n=ST.games+1;playCut([{card:'A CHALLENGER APPEARS',sub:'KING K.O. · LV '+ST.lv,duel:1,ms:2100},{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}],done)}
 function cutLater(fn){ruMark();const E=EVS;const p=pendCut=(async()=>{await sleep(MOVE_MS+150);await stIdle(9000);if(over||EVS!==E)return;await sleep(150);fn();await stWait(()=>cutOn,30000)})().finally(()=>{if(pendCut===p)pendCut=null})}
 
 /* ---------- AANVALSSCENES: zijaanzicht in vechtspelstijl (aanval per stuk, canvasbord 26), max 3 per partij ---------- */
@@ -2666,7 +2681,7 @@ $('#fight').onclick=()=>{A();$('#vs').classList.remove('on');musPlay('fight');cu
 $('#board').addEventListener('click',e=>{const b=e.target.closest('.sq');if(!b||busy||over||cutOn)return;if(g.turn()!==pc)return;const sq=b.dataset.s,p=g.get(sq);
  if(p&&p.color===pc&&bsRoped(sq)){sel=null;render();bsNo(sq);return}
  if(p&&p.color===pc){sel=sel===sq?null:sq;SFX.sel();render();return}if(!sel)return;
- const m=g.moves({square:sel,verbose:true}).find(x=>x.to===sq);if(!m){sel=null;render();return}if(bsCas(m)){bsNo(BS.th.s);return}playerMove(m)});
+ const m=g.moves({square:sel,verbose:true}).find(x=>x.to===sq);if(!m){sel=null;render();return}if(bsCas(m)){bsNo(BS.th.s);return}if(m.promotion){pkOpen(sel,sq);return}playerMove(m)});
 /* endT: het potje is uit maar de uitslag staat er nog niet; dan niet weg kunnen, anders gaan winst en munten verloren */
 let endT=0;$('#bNew').onclick=()=>{if(busy&&!BS||endT&&performance.now()-endT<45000)return;if(BS){bsStop();TWR.open();return}speechSynthesis&&speechSynthesis.cancel();showVS()};
 $('#bUndo').onclick=()=>{if(BS)return;if(busy||over||hist.length<1)return;const n=g.turn()===pc?2:1;if(!evUndo(n)){dlg('UNDO','THE BOARD CHANGED. NO WAY BACK.');return}for(let i=0;i<n&&g.history().length;i++){const u=g.undo();if(u&&u.captured){capt[u.color].pop()}hist.pop()}last=null;sel=null;render();if(hist.length<2)svDel(svS);else svGame();dlg('UNDO','REWIND. NOBODY SAW THAT.')};
@@ -4399,6 +4414,19 @@ $('#fbC').onclick=e=>{const b=e.target.closest('button');if(b){SFX.arw(1);fbKind
 for(const s of['#fbX','#fbD','#doX'])$(s).onclick=()=>{SFX.click();fdClose()};
 $('#mnDo').hidden=!KOFI||NAT;$('#doG').href=KOFI||'#';$('#doC').innerHTML=ePx(CN,CP,2.2);$('#mnDo').onclick=()=>{SFX.coin();DN.classList.add('on')};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(FB.classList.contains('on')||DN.classList.contains('on')))fdClose()});
+/* ---------- PROMOTIE: kies zelf je stuk. De klok loopt door, net als bij echt schaak ---------- */
+const PKN={q:'QUEEN',n:'KNIGHT',r:'ROOK',b:'BISHOP'},PK=document.createElement('div');PK.id='pk';PK.setAttribute('data-nosnippet','');PK.setAttribute('role','dialog');PK.setAttribute('aria-modal','true');PK.setAttribute('aria-label','Choose your fighter');document.body.append(PK);
+let pkS=null;const pkOn=k=>{for(const b of PK.querySelectorAll('button')){const o=b.dataset.k===k;b.classList.toggle('on',o);if(o)b.focus({preventScroll:true})}};
+function pkClose(){if(!pkS)return;clearInterval(pkS.iv);pkS=null;PK.classList.remove('on')}
+function pkCancel(){pkClose();sel=null;render()}
+function pkOpen(from,to){const N=gNo,n=hist.length;PK.innerHTML=`<div class="w"><h3>CHOOSE YOUR FIGHTER</h3><div class="r">${Object.keys(PKN).map(k=>`<button data-k="${k}" aria-label="${PKN[k]}"><img src="${PIMG[pc+k]}" alt=""><span>${PKN[k]}</span></button>`).join('')}</div></div>`;
+ pkClose();SFX.sel();pkS={from,to,t:performance.now(),iv:setInterval(()=>{if(over||busy||cutOn||N!==gNo||n!==hist.length||g.turn()!==pc)pkClose()},100)};PK.classList.add('on');pkOn('q')}
+function pkPick(k){if(!pkS)return;const{from,to}=pkS;pkClose();const m=g.moves({square:from,verbose:true}).find(x=>x.to===to&&x.promotion===k);if(m&&!busy&&!over&&g.turn()===pc)playerMove(m)}
+/* de eerste kwart seconde telt niet, zodat een dubbele tik op het bord niet meteen kiest */
+PK.addEventListener('click',e=>{if(!pkS||performance.now()-pkS.t<250)return;const b=e.target.closest('button');if(b)pkPick(b.dataset.k);else if(!e.target.closest('.w'))pkCancel()});
+PK.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&e.pointerType==='mouse')pkOn(b.dataset.k)});
+addEventListener('keydown',e=>{if(!pkS||e.ctrlKey||e.metaKey||e.altKey)return;const L=Object.keys(PKN),k=e.key.toLowerCase(),i=L.indexOf(PK.querySelector('.on')?.dataset.k);
+ if(e.key==='Escape')pkCancel();else if(L.includes(k))pkPick(k);else if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Tab'){SFX.sel();pkOn(L[(i+(e.key==='ArrowLeft'||e.shiftKey?3:1))%4])}else if(e.key==='Enter'||e.key===' '){if(!e.repeat)pkPick(L[i])}else return;e.preventDefault();e.stopPropagation()},true);
 
 /* ---------- DE TOREN: acht bazen, elk een echt schaakpotje met een eigen regel ---------- */
 const TWB=[
@@ -4526,8 +4554,8 @@ function cutGo(k,done){ruMark();const c=CUTS[k],i=cutI(),b=cutBoss(),L=c[5],bot=
  playCut([{card:c[0],sub:c[1],red:c[2],art:k,ms:2000},...(c[3]==='me'?[me,bot]:[bot,me])],done)}
 function cutDown(){cutGo('down')}function cutQueen(){cutGo('queen')}
 const myN=()=>hist.filter(x=>x.color===pc).length;
-/* hooguit vier per potje, met minstens vijf zetten rust ertussen, en elke scene maar een keer */
-const cutMay=k=>!pendCut&&!cutOn&&!over&&!fired['c_'+k]&&(fired.cN||0)<4&&myN()-(fired.cAt??-9)>=(k[0]==='s'&&k.length===2?2:5)&&!g.game_over();
+/* hooguit twee per potje, met minstens tien zetten rust ertussen, en elke scene maar een keer. De trucs van de bazen (s0-s7) mogen vaker, die leggen iets uit */
+const cutMay=k=>{const s=k[0]==='s'&&k.length===2;return!pendCut&&!cutOn&&!over&&!fired['c_'+k]&&(fired.cN||0)<(s?4:2)&&myN()-(fired.cAt??-99)>=(s?2:10)&&!g.game_over()};
 function cutTry(k){if(!cutMay(k)||!ruFree(2))return false;fired.cAt=myN();fired['c_'+k]=1;cutLater(()=>cutGo(k));return true}
 async function cutNow(k,force){if(!force&&!cutMay(k))return;const E=EVS;await stIdle(5000);if(over||EVS!==E)return;cutGo(k);await stWait(()=>cutOn,30000)}
 /* welk moment is dit? */
