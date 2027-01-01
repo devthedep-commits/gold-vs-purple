@@ -59,6 +59,16 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **K.O. RUSH** (`public/rush.js`, stellingen in `public/rush-data.js`): mat in 1 of 2 is een klap. `Ring` = de vechters, `Board` = het bord,
   `Fight` = de regels. `RUSH_INIT(X)` krijgt alles uit index.html en geeft `RSH` terug. De eerste klap is het eerste wat een nieuwe speler ziet (`FRESH`).
   Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. Uitdaging met schim: link `?r=...`.
+- **Houdingen en aanvallen in de ring:** tekenwerk staat tussen `/*<poses>*/` en `/*</poses>*/`. `PZ(i,p)`: 3 uithalen, 4 slaan, 5 geraakt, 6 hard geraakt.
+  Jij slaat per stuk anders (`atk`, raakmoment in `HITW`), elke baas slaat (`stk`, raakt altijd op .27 s), rust (`REST`) en gaat K.O. (`koDraw`) op zijn eigen manier.
+- **De hoek (`PK`, `offer`, `take`, `corner`):** na elke baas kies je 1 van 2 hulpjes. De aanbiedingen hangen aan het startgetal, dus een uitgedaagde vriend krijgt dezelfde.
+  Levens en tijden zijn daarop afgestemd; rondes na de titel worden taaier met `taai(lp)`. Narekenen: `node tools/qa/model.mjs`.
+- **Kampioen (`crown`, `champ`):** na King K.O. riem, confetti en de acht koppen, daarna "REVENGE". `ST.rush.ch` = aantal keer kampioen.
+- **Wachten op een scene:** `cutLater(fn,keep)` houdt een scene tegen zolang er een vinger op het scherm is of net een tik viel; `bufTap` bewaart een tik die tijdens een scene valt.
+- **Korte scenes:** `ST.cseen` telt hoe vaak iemand een scene zag; daarna komt de korte versie. `ST.xh` = welk groen vraagteken al is uitgelegd.
+- **Na een fout:** pijl en gewone woorden (`arwSet`, `sanTx`), groene plek voor een hint (`hto`), reden bij gelijkspel (`drWhy`).
+- **Tekstvak onder de namen heeft een vaste hoogte** (`#txt`, `l2`, `l3`), anders springt het bord. Het eindscherm past altijd (`fitEnd`, klas `tt`).
+- **THE TOWEL:** opgeven is een handdoek in de ring (`towel`).
 - **TODAY'S FIGHT** (`class Bout extends Fight` in `public/rush.js`): elke dag tien rondes, voor iedereen dezelfde stellingen (`dayD(n)`) en dezelfde baas
   (`dayB(n)`: maandag Pawn Boss, zondag King K.O.). Gevecht 1 = 1 januari 2027. Een poging per ronde; 8 of meer = K.O. Alleen de eerste keer per dag telt.
   Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. Affiche in het menu: `poster()`, knop `#mnTd`. Link om te delen: `?d=...`.
@@ -73,7 +83,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Geluid:** alles loopt via `OUT(c)` (begrenzer, dus nooit meer overstuurd). `capSnd()` maakt een slag zwaarder naarmate het stuk meer waard is.
 - **Korte aankondiging:** het volle praatje alleen in partij 1 tot 3, op een nieuw niveau en elke vijfde partij (`cutIntro`). Punten tellen sneller na drie partijen.
 - **Eerste menu:** zolang iemand geen partij speelde staan alleen de vier spellen er (`#mnu.few`).
-- **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar.
+- **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar. `tekst.mjs` maakt tekstplaten in de lettertypes van de game, `kijk.swift` haalt losse beelden uit een film om na te kijken.
 - **Nog te doen bij live zetten:** `db/rush.sql` draaien in Supabase (alleen na een ja), anders telt /stats de nieuwe spellen niet mee; `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
 
 ## Open werk (in deze volgorde, overleg eerst)
