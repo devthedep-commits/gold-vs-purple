@@ -86,6 +86,16 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Niveau 4 in drie stappen** (`HAND`, `hd4()`, `hdL`): ONE HAND, BOTH HANDS, NO MERCY. Winnen is een stap omhoog, drie keer op rij verliezen een stap terug.
   Stap staat in `ST.h4`; wie de sticker BOSS SLAYER! al had begint op vol. De hint rekent altijd op volle kracht (`LV[5]`). Sterkte meten tegen een andere motor: zie `proeven/sterkte.cjs`.
 - **Koning van de computer:** `kk` in `go()` (ko-engine.js) laat hem rokeren en niet zomaar met zijn koning lopen (niveau 1 tot en met stap BOTH HANDS).
+- **Laden:** `#ld` is het laadscherm (staat bovenaan de body, `LD(0..1)` = balk, `LD(2)` = weg, `LD(-1)` = mislukt, `LD(-2)` = traag). Een eerste bezoek wacht alleen op `TWR.rdy0`
+  (stukken, koningen en de eerste baas), de rest komt erachteraan (`TWR.rdy`). Het openingenboek staat in `public/openings.bin` en laadt pas bij een gewone partij (`opnLoad`).
+  De bazen zijn acht losse plaatjes in `public/boss/`; het bronbestand staat in `tools/klein/bron/`. Kleiner maken zonder verlies: `node tools/klein/png8.mjs in.png uit.png [x y b h]`.
+  Geluid: eerst `AUD1`, de rest pas bij een gewone partij (`audPreload(true)`), drie tegelijk; op een trage of zuinige lijn alleen wat nodig is. Meten: `proeven/laden.mjs`.
+- **Uitslag staat vast bij mat:** `pendSet` schrijft hem meteen in `ST.pend`; `fin`/`bsFin` halen hem weg, `pendPay` telt hem alsnog als de pagina tussendoor dichtging.
+- **Doortikken:** een reeks snelle tikken op dezelfde plek telt niet voor een scherm dat daarna pas openging (`dof`, `tpS`). In K.O. RUSH zijn de knoppen van een uitslag 0,6 s dicht, CONTINUE 1,15 s.
+- **Achter K.O. RUSH, FACE OFF en het dagspel doet niets mee** (`inert`, `shield()` en de lagenregelaar boven `render()`).
+- **Flitsen:** hooguit drie per seconde over een groot vlak. Nameten met `node tools/qa/flits.mjs BASE ko0 super mat cs:hammer ev:blackout` (`RM=1` = minder beweging).
+- **Houdingen klaarzetten:** `warm(i)` maakt de poses van de volgende baas een voor een, zodat een trage telefoon niet hapert.
+- **Bonusteller in Chaos:** `endTag` toont MATE NOW met wat de slotbonus nu nog waard is; elke eigen zet kost 150.
 - **CONTINUE:** na verlies blijft de schade (`DG`): hij mist het duurste stuk dat je sloeg. Maximaal 4. De score telt een niveau lager per 6,5 pion aan stukken (`lvD`).
 - **UNDO** neemt ook de bonus van die zet terug, een fout blijft staan. Een verloren partij laten liggen en een nieuwe beginnen kost je reeks (`svLost`).
 - **Stempels met een klok erbij** staan klein bij de vechters (`bzSide`), niet over het bord: de klok loopt door.
