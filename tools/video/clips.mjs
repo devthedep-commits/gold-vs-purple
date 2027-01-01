@@ -2,7 +2,7 @@
 // OUD en NIEUW zijn de adressen van de twee testservers. Wat er al staat wordt overgeslagen, met OPNIEUW=1 niet.
 import { neem, chrome, sl, fs } from './neem.mjs'; import path from 'node:path';
 const [, , MAP, ...NM] = process.argv, OUD = process.env.OUD || 'http://127.0.0.1:4401/', NW = process.env.NIEUW || 'http://127.0.0.1:4402/', KEY = 'goud-vs-paars-v1';
-const BASIS = { rush1: 1, games: 9, w: 4, wins: 4, named: true, ini: 'DEV', sound: true, music: false, voice: true, lv: 1, wb: 1, cv: 1, twi: 1, mode: 'normal', col: 'w', tm: 0, coins: 640, rush: { n: 5, hi: 2900, bs: 2, seen: 255, ko: 3, mc: 6, mv: {} } };
+const BASIS = { rush1: 1, games: 9, w: 4, wins: 4, named: true, ini: 'DEV', sound: true, music: false, voice: true, lv: 1, wb: 1, cv: 1, twi: 1, mode: 'normal', col: 'w', tm: 0, coins: 640, rush: { n: 5, hi: 2900, bs: 2, belt: 2, seen: 255, ko: 3, mc: 6, t1: 2, t2: 2, mv: {} } };
 const S = (o = {}) => `try{if(!localStorage.getItem('${KEY}'))localStorage.setItem('${KEY}',${JSON.stringify(JSON.stringify({ ...BASIS, ...o }))})}catch(e){}`;
 const F = 'RSH.now().F', D = 'RSH.now().D', KAAL = `document.querySelector('#tit')?.remove();$('#mnu').classList.remove('on');typeof RSH!=='undefined'&&RSH.on&&RSH.on()&&RSH.close();`;
 const M = { w: 390, h: 844, z: 1.25 }, DESK = { w: 1440, h: 900, z: 1, touch: false }, KANT = { w: 844, h: 390, z: 1.5, touch: true };
@@ -17,8 +17,8 @@ const ktik = async (t, s) => { const [x, y] = await t.X(`(()=>{const N=RSH.now()
 const robot = (d = 32, o = {}) => { let m = null, s = 0, p = -1, c = -1, k = 0; return async (t, n) => { if (m) { if (n - s >= 11) { await ktik(t, m.slice(2, 4)); m = null; p = -1 } return } const q = await t.X(`(()=>{const F=RSH.now()&&RSH.now().F;if(!F)return[''];return[F.state,F.state==='play'?F.p.s[F.i]:'',F.state==='clear'&&F.of&&!F.got?F.cards().map(q=>[q.x+q.w/2,q.y+q.h/2]):0,F.W]})()`);
   if (q[0] === 'clear' && q[2]) { if (c < 0) c = n; if (n - c === (o.kies || 75)) { const r = await t.box('#rsC') || { x: 195, y: 422, w: 390, h: 844 }, u = q[2][(o.kaart || [0])[k++ % (o.kaart || [0]).length]] || q[2][0]; await t.at(r.x - r.w / 2 + u[0] * r.w / q[3], r.y - r.h / 2 + u[1] * r.w / q[3]) } } else c = -1;
   if (!q[1]) { p = -1; return } if (p < 0) p = n; if (n - p >= d) { m = q[1]; s = n; await ktik(t, m.slice(0, 2)) } } };
-/* K.O. RUSH openen bij baas b */
-const ring = (b, x = '', kw = true) => async t => { await t.X(KAAL + `RSH.open({seed:5});0`); await t.until(`RSH.now()&&${F}&&${F}.state==='play'`); await t.X(`${F}.start(${b},${kw});0`); await sl(200); await t.until(`${F}.state==='play'`); await t.X(`${x};0`) };
+/* K.O. RUSH openen bij baas b, met de band die daarbij hoort */
+const ring = (b, x = '', kw = true) => async t => { await t.X(KAAL + `ST.rush.belt=${b};RSH.open({seed:5});0`); await t.until(`RSH.now()&&${F}&&${F}.state==='play'`); await t.X(`${F}.kos=${b};${F}.start(${b},${kw});0`); await sl(200); await t.until(`${F}.state==='play'`); await t.X(`${x};0`) };
 const LOS = `{const F=${F};if(F.state==='play'){const s=F.p.s[F.i];F.move(s.slice(0,2),s.slice(2,4))}}`;
 const MIS = `{const F=${F},q=F.p.s[F.i].slice(0,4),m=F.g.moves({verbose:true}).find(m=>{if(m.from+m.to===q)return false;F.g.move(m);const k=F.g.in_checkmate();F.g.undo();return!k});F.move(m.from,m.to)}`;
 const RING = { w: 390, h: 844, z: 1.2 };
@@ -38,6 +38,10 @@ const DUO = t => t.X(KAAL + `0`), dpt = (i, sq) => `(()=>{const N=RSH.now(),D=N.
 /* FACE OFF: twee robots, om en om wie er wint */
 const duel = (volg, d = 40) => { let p = -1, s = 0, m = null, w = 0, k = 0; return async (t, n) => { if (m) { if (n - s >= 10) { await dtik(t, w, m.slice(2, 4)); m = null; p = -1; k++ } return } const q = await t.X(`[${D}.state,${D}.state==='play'?${D}.p.s[0]:'']`); if (!q[1]) { p = -1; return } if (p < 0) p = n; if (n - p >= d) { w = volg[k % volg.length]; m = q[1]; s = n; await dtik(t, w, m.slice(0, 2)) } } };
 const knop = (i, u) => async t => { const [x, y] = await t.X(`[${D}.W/2,${D}.P[${i}].bd.y+${D}.s*${u}]`), q = await t.X(`(()=>{const N=RSH.now(),D=N.D,P=D.P[${i}],x=${x},y=${y};return[(P.i?D.W-x:x)/N.f,(P.i?D.cy-y:D.cy+y)/N.f]})()`); await t.at(...q) };
+/* een regel in het menu aantikken */
+const mnTik = async (t, n) => t.at(...await t.X(`(()=>{const b=[...document.querySelectorAll('#mnL button')].find(x=>x.textContent.trim().startsWith('${n}')).getBoundingClientRect();return[b.x+70,b.y+b.height/2]})()`));
+/* het zoveelste verzamelde patroon op de MOVE LIST */
+const mvTik = async (t, i) => t.at(...await t.X(`(()=>{const L=[...document.querySelectorAll('#rsM .mg button.on')],b=L[Math.min(${i},L.length-1)].getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]})()`));
 const KAP = (nw, p) => nw ? `capSnd('${p}',false)` : `SFX.cap()`;
 
 /* ---- de lijst: o = oud, n = nieuw ---- */
@@ -45,7 +49,7 @@ export const CL = {
   start: { o: { ...M, sec: 16, warm: 0, pre: '', elke: oudStart() }, n: { ...M, sec: 16, warm: 0, pre: '', elke: robot(42) } },
   klap: { n: { ...M, sec: 15, zet: ring(0, `${F}.hp=${F}.hp0=${F}.hpW=4`), elke: robot(26) } },
   hoek: { n: { ...M, sec: 11, zet: ring(1, `${F}.hp=1`), doe: [[.2, LOS]], elke: robot(30, { kies: 100, kaart: [1] }) } },
-  super: { n: { ...M, sec: 7, zet: ring(3, `{const F=${F};F.hp=F.hp0=F.hpW=40;F.hits2=(F.sup||5)-3}`), elke: robot(16) } },
+  super: { n: { ...M, sec: 7, zet: ring(3, `{const F=${F};ST.rush.t2=0;F.hp=F.hp0=F.hpW=40;F.hits2=(F.sup||5)-3}`), elke: robot(16) } },
   kampioen: { n: { ...M, sec: 11, zet: ring(7, `${F}.hp=1`), doe: [[.2, LOS], [1.8, LOS], [3.4, LOS], [5, LOS]] } },
   schim: { n: { ...M, sec: 8, zet: async t => { await t.X(KAAL + `RSH.open({seed:5,vs:{n:'MIA',s:2600,tl:[[20,120],[38,420],[60,900],[84,1500],[110,2600]]}});0`); await t.until(`RSH.now()&&${F}&&${F}.state==='play'`) }, elke: robot(20) } },
   duel: { n: { ...M, sec: 13, zet: async t => { await t.X(KAAL + `RSH.duo({});0`); await t.until(`RSH.now()&&${D}`); await sl(700) }, doe: [[.5, knop(0, .66)], [1, knop(1, .66)]], elke: duel([0, 1, 0, 0, 1]) } },
@@ -66,7 +70,7 @@ export const CL = {
   hint: Object.fromEntries(['o', 'n'].map(k => [k, { ...M, sec: 4, zet: potje({ lv: 2 }, t => t.X(OPEN16)), doe: [[.3, t => t.op('#bHint')]] }])),
   handdoek: { n: { ...M, sec: 9, pre: { lv: 2 }, zet: potje({ lv: 2 }, async t => { await t.X(`(()=>{const M=['e4','e5','Nf3','Nc6','Bc4','Nf6','Ng5','d5','exd5','Na5','Qh5','Nxh5','d3','Nxc4','dxc4','Qxg5'];g.reset();for(const m of M)if(!g.move(m))throw Error(m);hist=g.history({verbose:true});evW=-1500;render();turnT=performance.now();0})()`); await sl(600); await t.X(`playerMove({from:'a2',to:'a3'});0`); await sl(900); await t.until(`!busy&&!cutOn&&!csOn&&!over&&g.turn()===pc`, 15000); await sl(1200) }), doe: [[.5, t => t.op('#bNew')], [1.3, t => t.op('#bNew')]] } },
   klok: Object.fromEntries(['o', 'n'].map(k => [k, { ...M, sec: 5.4, pre: { tm: 3 }, zet: potje({ tm: 3, lv: 2 }), doe: [[.2, `showCallout('CASTLES!','op')`], [2, `showCallout('GREAT MOVE!','grn')`], [3.8, `showCallout('FORK!','pur')`]] }])),
-  zetten: { n: { ...M, sec: 6.5, zet: async t => { await t.X(`(async()=>{await RSH.need();return 1})()`); await t.X(KAAL + `showMenu();{const G=new Chess(),L=RUSH_DATA.m1;for(const k in L)for(const q of L[k].slice(0,k==='p'?2:7)){const[f,m]=q.split(' ');G.load(f+' w - - 0 1');const v=G.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});if(v)RSH.learn(G,v,false,f+' w')}}RSH.moves();0`); await sl(1500) }, doe: [[1.6, t => t.op('#rsM .mg button.on:nth-of-type(7)')], [4, t => t.op('#rsM .mg button.on:nth-of-type(3)')]] } },
+  zetten: { n: { ...M, sec: 6.5, zet: async t => { await t.X(`(async()=>{await RSH.need();return 1})()`); await t.X(KAAL + `showMenu();{const G=new Chess(),L=RUSH_DATA.m1;for(const k in L)for(const q of L[k].slice(0,k==='p'?2:7)){const[f,m]=q.split(' ');G.load(f+' w - - 0 1');const v=G.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});if(v)RSH.learn(G,v,false,f+' w')}}RSH.moves();0`); await sl(1500) }, doe: [[1.6, t => mvTik(t, 3)], [4, t => mvTik(t, 6)]] } },
   kamer: { o: { ...M, sec: 7, pre: { twr: 8 }, zet: async t => { await t.X(KAAL + `bsStart(2);0`); await sl(5200) }, doe: [[.4, speel('e2', 'e4', 'me')]] }, n: { ...M, sec: 7, pre: { twr: 8 }, zet: async t => { await t.X(KAAL + `bsStart(2);0`); await sl(4200) }, doe: [[.4, speel('e2', 'e4', 'me')]] } },
   toren: { n: { ...M, sec: 6, pre: { twr: 5 }, zet: async t => { await t.until(`TWR.ok()`); await t.X(KAAL + `bsStart(5);0`); await sl(2500); for (const [a, b, c, d] of [['e2', 'e4', 'e7', 'e5'], ['g1', 'f3', 'b8', 'c6'], ['f1', 'c4', 'g8', 'f6']]) { await t.X(speel(a, b, 'me') + ';0'); await sl(700); await t.X(speel(c, d, 'bot') + ';0'); await sl(700) } await t.X(`svGame();0`); await t.c('Page.reload'); await sl(1500); await t.until(`typeof newGame==='function'&&TWR.ok()`, 20000); await t.X(KAAL + `ST.mnl='twr';showMenu();0`); await sl(900) }, doe: [[1.3, t => t.op('#mnP .go2')]] } },
   gelijk: Object.fromEntries(['o', 'n'].map(k => [k, { ...M, sec: 4, zet: potje({}, async t => { await stelling(TEKORT)(t); await t.X(`playerMove({from:'d3',to:'e2'});0`); await t.until(`$('#end').classList.contains('on')`, 40000); await sl(1500) }) }])),
@@ -77,7 +81,7 @@ export const CL = {
   weinig: { n: { ...M, sec: 4, pre: '', zet: async t => { await t.X(KAAL + `showMenu();0`); await sl(1500) } } },
   tabpot: Object.fromEntries(['o', 'n'].map(k => [k, { w: 768, h: 1024, z: 1, touch: true, sec: 6, zet: potje(), doe: SLAG.filter(([a]) => a < 6) }])),
   handen: { o: { ...M, sec: 3, pre: { lv: 4 }, zet: async t => { await t.X(KAAL + `ST.lv=4;showVS();0`); await sl(1600) } }, n: { ...M, sec: 5, pre: { lv: 4, h4: 0 }, zet: async t => { await t.X(KAAL + `ST.lv=4;ST.h4=0;showVS();0`); await sl(1600) }, doe: [[1.6, `ST.h4=1;showVS()`], [3.2, `ST.h4=2;showVS()`]] } },
-  menu: { o: { ...M, sec: 4, zet: async t => { await t.X(KAAL + `showMenu();0`); await sl(1500) } }, n: { ...M, sec: 6, zet: async t => { await t.X(KAAL + `showMenu();mnSel('rush',true);0`); await sl(1500) }, doe: [[1.3, `mnSel('normal')`], [2.6, `mnSel('chaos')`], [3.9, `mnSel('twr')`]] } },
+  menu: { o: { ...M, sec: 4, zet: async t => { await t.X(KAAL + `showMenu();0`); await sl(1500) } }, n: { ...M, sec: 6, zet: async t => { await t.X(KAAL + `showMenu();mnSel('rush',true);0`); await sl(1500) }, doe: [[1.3, t => mnTik(t, 'NORMAL')], [2.6, t => mnTik(t, 'CHAOS')], [3.9, t => mnTik(t, 'THE TOWER')]] } },
   geluid: { o: { ...M, sec: 8, hard: .9, zet: potje(), doe: [[.3, KAP(0, 'p')], [1.2, KAP(0, 'n')], [2.1, KAP(0, 'r')], [3, KAP(0, 'q')], [4.4, `SFX.cap();SFX.crater();SFX.chk();SFX.zap();SFX.whip()`], [6, `SFX.ko();SFX.cap();SFX.crater();SFX.boom()`]] }, n: { ...M, sec: 8, hard: .9, zet: potje(), doe: [[.3, KAP(1, 'p')], [1.2, KAP(1, 'n')], [2.1, KAP(1, 'r')], [3, KAP(1, 'q')], [4.4, `capSnd('q',false);SFX.crater();SFX.chk();SFX.zap();SFX.whip()`], [6, `SFX.ko();SFX.cap();SFX.crater();SFX.boom()`]] } },
   bureau: { o: { ...DESK, sec: 7, zet: potje(), doe: SLAG.filter(([a]) => a < 7) }, n: { ...DESK, sec: 7, zet: potje(), doe: SLAG.filter(([a]) => a < 7) } },
   bureaurush: { n: { ...DESK, sec: 8, zet: ring(5, `${F}.hp=3`), elke: robot(24) } },
@@ -87,13 +91,15 @@ export const CL = {
   tablet: { n: { w: 768, h: 1024, z: 1, touch: true, sec: 5, zet: ring(6, `${F}.hp=3`), elke: robot(22) } },
   boor: Object.fromEntries(['o', 'n'].map(k => [k, { ...M, sec: 4.2, stil: 1, zet: potje(), doe: [[.1, `window.DN=0;csN=0;playCS({att:{t:'n',c:'w'},vic:{t:'r',c:'b'},hits:12},()=>{window.DN=1})`]] }])),
   verkeer: { n: { ...M, sec: 4.5, zet: async t => { await t.X(KAAL + `RSH.open({seed:5});0`); await t.until(`RSH.now()&&${F}&&${F}.state==='play'`); await t.X(`window.__h=TWR.has;TWR.has=i=>i===1?!!window.__ok:__h(i);${F}.start(1,true);0`) }, doe: [[2.3, `window.__ok=1`]] } },
-  einde: Object.fromEntries(['o', 'n'].map(k => [k, { w: 360, h: 640, z: 1.5, touch: true, sec: 4, zet: potje({}, async t => { await stelling(MAT)(t); await t.X(`playerMove({from:'a1',to:'a8'});0`); await t.until(`$('#end').classList.contains('on')`, 40000); for (let i = 0; i < 40 && !await t.X(`$('#hs').classList.contains('on')`); i++) await sl(150); if (await t.X(`$('#hs').classList.contains('on')`)) { await sl(500); await t.X(`$('#hsOk').click();0`) } await sl(3200) }) }])),
+  einde: Object.fromEntries(['o', 'n'].map(k => [k, { w: 320, h: 568, z: 1.7, touch: true, sec: 4, zet: potje({}, async t => { await stelling(MAT)(t); await t.X(`playerMove({from:'a1',to:'a8'});0`); await t.until(`$('#end').classList.contains('on')`, 40000); for (let i = 0; i < 40 && !await t.X(`$('#hs').classList.contains('on')`); i++) await sl(150); if (await t.X(`$('#hs').classList.contains('on')`)) { await sl(500); await t.X(`$('#hsOk').click();0`); await t.until(`$('#hof').classList.contains('on')`, 8000); await sl(500); await t.X(`$('#hofX').click();0`) } await sl(2600) }) }])),
   /* een verwijt dat klopt: pas na een tweede, diepere blik */
   rokade: { n: { ...M, sec: 4.5, zet: potje({}, t => t.X(`(()=>{const M=['e4','e5','Nf3','Nc6','Bc4','Bc5','d3','Nf6'];g.reset();for(const m of M)g.move(m);hist=g.history({verbose:true});render();turnT=performance.now();return 0})()`)), doe: [[.5, t => t.sq('e1')], [1.3, t => t.sq('h1')]] } },
   verder: { n: { ...M, sec: 5, pre: { lv: 2, mode: 'normal' }, zet: potje({ lv: 2 }, async t => { await t.X(OPEN16); await t.X(`svGame();0`); await t.c('Page.reload'); await sl(1500); await t.until(`typeof newGame==='function'&&typeof RSH!=='undefined'`, 20000); await t.X(KAAL + `showMenu();0`); await sl(1200) }), doe: [[1.2, t => t.op('#mnP .go2')]] } },
 };
 for (const [i, p] of ['p', 'n', 'b', 'r', 'q'].entries()) CL['stuk' + p] = { n: { ...RING, sec: 1.9, zet: ring(i, `{const F=${F},L=RUSH_DATA.m1.${p},[f,...s]=L[2+${i}].split(' ');F.hp=F.hp0=F.hpW=30;F.D=[{f,s,h:1}];F.di=0;F.next()}`), doe: [[.9, LOS]] } };
 for (let b = 0; b < 8; b++) { CL['baas' + b] = { n: { ...RING, sec: 1.7, zet: ring(b), doe: [[.15, MIS]] } }; CL['ko' + b] = { n: { ...RING, sec: b === 7 ? 5 : 3, zet: ring(b, `${F}.hp=1;window.__k=0`), doe: [[.1, LOS], [1.75, LOS], [3.4, LOS]] } } }
+/* de banden: je koning met elke band om, hij balt even zijn vuisten */
+for (let i = 1; i < 9; i++) CL['band' + i] = { n: { ...RING, sec: 2.4, zet: ring(Math.min(i, 7), `ST.rush.belt=${i};${F}.gird();${F}.tm=${F}.tm0=99`), doe: [[.9, `${F}.ring.set('me','win')`]] } };
 
 if (MAP) { const C = await chrome(['--disable-gpu']), L = NM.flatMap(n => /\.[on]$/.test(n) ? [n] : Object.keys(CL[n] || {}).map(k => n + '.' + k)); fs.mkdirSync(MAP, { recursive: true });
   for (const n of L) { const [a, k] = n.split('.'), o = CL[a] && CL[a][k]; if (!o) { console.log('onbekend', n); continue } const uit = path.join(MAP, n); if (fs.existsSync(uit + '.json') && !process.env.OPNIEUW) { console.log('staat er al', n); continue } const T = Date.now();
