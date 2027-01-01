@@ -59,6 +59,9 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **K.O. RUSH** (`public/rush.js`, stellingen in `public/rush-data.js`): mat in 1 of 2 is een klap. `Ring` = de vechters, `Board` = het bord,
   `Fight` = de regels. `RUSH_INIT(X)` krijgt alles uit index.html en geeft `RSH` terug. De eerste klap is het eerste wat een nieuwe speler ziet (`FRESH`).
   Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. Uitdaging met schim: link `?r=...`.
+- **TODAY'S FIGHT** (`class Bout extends Fight` in `public/rush.js`): elke dag tien rondes, voor iedereen dezelfde stellingen (`dayD(n)`) en dezelfde baas
+  (`dayB(n)`: maandag Pawn Boss, zondag King K.O.). Gevecht 1 = 1 januari 2027. Een poging per ronde; 8 of meer = K.O. Alleen de eerste keer per dag telt.
+  Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. Affiche in het menu: `poster()`, knop `#mnTd`. Link om te delen: `?d=...`.
 - **FACE OFF** (`public/duo.js`, laadt pas als iemand op 2 PLAYERS tikt): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
   Elke speler heeft een eigen assenstelsel; speler 2 is hetzelfde plaatje 180 graden gedraaid. Op zijn kant draait alles een kwartslag mee.
 - **Vechters bij het gewone bord:** `RSH.corner` op canvas `#duo`. De schade is de waarde van het geslagen stuk. `hudSpot()` bepaalt de plek.
@@ -67,8 +70,11 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
   Streef: beginner wint niveau 1, hobby niveau 2, club niveau 3. Onder 0 doet de computer af en toe een rustige verkeerde zet (`nap`).
 - **CONTINUE:** na verlies blijft de schade (`DG`): hij mist het duurste stuk dat je sloeg. Maximaal 4. Score telt dan als een niveau lager.
 - **LAST HIT:** `finMo()` meldt mat in 1 op niveau 1 en 2 en op toren 1 tot 6. **Pat:** `stWarn()` waarschuwt als je op winst staat.
+- **Geluid:** alles loopt via `OUT(c)` (begrenzer, dus nooit meer overstuurd). `capSnd()` maakt een slag zwaarder naarmate het stuk meer waard is.
+- **Korte aankondiging:** het volle praatje alleen in partij 1 tot 3, op een nieuw niveau en elke vijfde partij (`cutIntro`). Punten tellen sneller na drie partijen.
 - **Eerste menu:** zolang iemand geen partij speelde staan alleen de vier spellen er (`#mnu.few`).
-- **Nog te doen bij live zetten:** de statistiek kent `kind` rush niet (zie `db/stats.sql`), `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
+- **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar.
+- **Nog te doen bij live zetten:** `db/rush.sql` draaien in Supabase (alleen na een ja), anders telt /stats de nieuwe spellen niet mee; `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
 
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
