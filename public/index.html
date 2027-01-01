@@ -1645,7 +1645,7 @@ function dlg(tag,txt,bad){tag=bsTx(tag);txt=bsTx(txt);$('#dlg').classList.toggle
 /* ---------- ENGINE: eigen schaakcomputer in ko-engine.js (worker) ---------- */
 let gNo=0,sfSkip=0,sf=null,sfReady=false,sfCb=null,sfScore=0,useFallback=false;
 /* skill onder nul: King K.O. let soms even niet op. Nagespeeld (tools/rush/niveau.cjs): 1 is voor beginners, 2 voor hobbyspelers, 3 voor clubspelers, 4 speelt voluit */
-const LV={1:{skill:-13,ms:150,depth:2},2:{skill:-1,ms:250,depth:2},3:{skill:10,ms:500,depth:5},4:{skill:20,ms:1200,depth:64}};
+const LV={1:{skill:-13,ms:150,depth:2},2:{skill:-4,ms:250,depth:2},3:{skill:8,ms:500,depth:5},4:{skill:20,ms:1200,depth:64}};
 const ON_HOST=/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost:0/.test(location.hostname);
 const API=ON_HOST?'':'https://checkattack.com';
 function initSF(){try{sf=new Worker('ko-engine.js');
