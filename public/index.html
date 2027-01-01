@@ -127,7 +127,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 <style>
 /* de twee vechters: op de telefoon op de rand van het bord, op een breed scherm in de kolom ernaast */
 #duo{position:relative;flex:1 1 0;min-height:0;z-index:3;pointer-events:none}#duo #evBar{position:absolute;left:0;right:0;top:-3px;bottom:auto;margin:0;width:auto;flex-direction:row}#duo #opn{left:2px;right:2px;max-width:none;top:-3px;bottom:auto}#duo #evBar:has(.tg)~#opn,#duo:has(#evBar .tg) #opn{opacity:0}
-#dlg{position:relative}#dlg #evHud{position:absolute;right:7px;top:-13px;z-index:4;font:400 10px var(--px);color:#fff;background:#0b0216;border:2px solid #ffc21a;box-shadow:2px 2px 0 #000,0 0 10px rgba(255,194,26,.6);padding:5px 7px;white-space:nowrap}#dlg #evHud b{color:#ffe066;font-weight:400}#dlg #evHud.bump{animation:evBump .18s}#duo canvas{position:absolute;left:-10px;right:-10px;top:-14px;bottom:-22px;width:calc(100% + 20px);height:calc(100% + 36px);transform:rotate(-.8deg);filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+#dlg{position:relative}#dlg #evHud{display:block;position:absolute;right:7px;top:-15px;z-index:4;font:400 10px var(--px);color:#fff;background:#0b0216;border:2px solid #ffc21a;box-shadow:2px 2px 0 #000,0 0 10px rgba(255,194,26,.6);padding:3px 6px;white-space:nowrap}#dlg #evHud.z0{display:none}#dlg #evHud b{color:#ffe066;font-weight:400}#dlg #evHud.bump{animation:evBump .18s}#duo canvas{position:absolute;left:-10px;right:-10px;top:-14px;bottom:-22px;width:calc(100% + 20px);height:calc(100% + 36px);transform:rotate(-.8deg);filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
 .stage{flex:none!important}
 /* staande tablet: de vechters staan tussen de twee rijtjes stukken, op de rand van het bord */
 @media (min-width:640px) and (max-aspect-ratio:1/1){#duo canvas{left:29%;right:29%;width:42%;top:auto;bottom:-24px;height:126px}}
@@ -1887,9 +1887,8 @@ const accOf=a=>{if(!a.length)return null;const m=a.reduce((s,x)=>s+x,0)/a.length
 async function playerMove(m){if(busy||over)return;if(!m.ok5&&stWarn(m))return;finOff();busy=true;const N=gNo;const before=pc==='w'?evW:-evW;const fen0=g.fen();const mv=play(m,'me');if(!mv){busy=false;return}
  await Promise.race([pendingBot,sleep(1500)]);if(N!==gNo)return;const jp=judge(fen0,mv,'me');
  const sac=isSac(mv);if(sac)sacs++;comment(mv,'me');if(end()){jp.then(r=>{if(r)myMoves.push(r)});return}
- $('#tag').textContent=BSN()+' IS THINKING...';if(CNR)CNR.think(1);const t0=performance.now();const [res,rv]=await Promise.all([engineGo(g.fen(),ST.lv,null,EVS&&EVS.rage?1:0).then(r=>botLoot(r).catch(e=>{console.error(e);return r})),Promise.race([jp,sleep(6000).then(()=>null)])]);if(N!==gNo)return;
+ const tg=$('#tag').textContent.split(' · ')[0];$('#tag').textContent=BSN()+' IS THINKING...';if(CNR)CNR.think(1);const t0=performance.now();const [res,rv]=await Promise.all([engineGo(g.fen(),ST.lv,null,EVS&&EVS.rage?1:0).then(r=>botLoot(r).catch(e=>{console.error(e);return r})),Promise.race([jp,sleep(6000).then(()=>null)])]);if(N!==gNo)return;
  evW=g.turn()==='w'?res.score:-res.score;const after=pc==='w'?evW:-evW;try{evJudge(mv,rv,before,after)}catch(e){console.error(e)}worstEv=Math.min(worstEv,after);if(worstEv<=-300&&after>=50&&!fired.cb){fired.cb=1;callout('COMEBACK!','low','comeback',undefined,82,()=>setScene('inferno',8000))}let wait=Math.max(0,520-(performance.now()-t0));
- const tg=$('#tag').textContent.split(' · ')[0];
  if(rv){myMoves.push(rv);lastLoss=rv.epLoss;lastUci=rv.uci;const c=rv.cls,bs=rv.bestSan;
   if(c==='brilliant'){brills++;last.badge='!!';render();dropSlot();await brilliant(mv);if(N!==gNo)return;wait=200}
   else if(c==='great'){last.badge='!';render();callout('GREAT MOVE!','grn','Great move!');dlg(`${tg} · GREAT`,'THE ONLY MOVE THAT HOLDS')}
