@@ -28,9 +28,9 @@ func teken(_ c: CGContext, _ deel: [String: Any], _ i: Int, _ n: Int) {
         c.interpolationQuality = .high
         if let q = (l["uitsnede"] as? [NSNumber])?.map({ $0.doubleValue }) { /* deel van het beeld, 0..1 */ let w = r.width / q[2], h = r.height / q[3]; c.draw(im, in: CGRect(x: r.minX - q[0] * w, y: r.maxY - h + q[1] * h, width: w, height: h)) } else { c.draw(im, in: r) }
       } else { print("MIST", l["map"]!, f) } }
-    else if soort == "klok" { /* cijfers 0-9 . naast elkaar in een plaatje */ let st = D(l["stop"], 1e9), t = min(Double(k), st) / Double(FPS), s = String(format: "%.1f", t), done = Double(k) >= st
+    else if soort == "klok" { /* cijfers 0-9 . naast elkaar in een plaatje */ let st = D(l["stop"], 1e9), kk = D(l["start"]) + Double(k) * D(l["snel"], 1), t = max(0, min(kk, st)) / Double(FPS) + D(l["begin"]), s = String(format: "%.1f", t), done = kk >= st
       if let im = plaat((done ? l["klaar"] : l["bron"]) as! String) { let cw = im.width / 11; var x = v[0]; let h = v[3], w = h * Double(cw) / Double(im.height); if l["rechts"] != nil { x -= w * (Double(s.count) - 0.5) }; for ch in s { let j = ch == "." ? 10 : Int(String(ch))!; if let g = im.cropping(to: CGRect(x: j * cw, y: 0, width: cw, height: im.height)) { c.draw(g, in: CGRect(x: ch == "." ? x - w * 0.28 : x, y: Double(H) - v[1] - h, width: w, height: h)) }; x += ch == "." ? w * 0.46 : w } } }
-    else if soort == "balk" { let u = ease(Double(k) / max(1, D(l["duur"], 40))), K = (l["kleur"] as! [NSNumber]).map { CGFloat($0.doubleValue) }; c.setFillColor(CGColor(srgbRed: K[0], green: K[1], blue: K[2], alpha: 1)); c.fill(CGRect(x: r.minX, y: r.minY, width: r.width * u, height: r.height)) }
+    else if soort == "balk" { let u = l["recht"] != nil ? min(1, Double(k + 1) / max(1, D(l["duur"], 40))) : ease(Double(k) / max(1, D(l["duur"], 40))), K = (l["kleur"] as! [NSNumber]).map { CGFloat($0.doubleValue) }; c.setFillColor(CGColor(srgbRed: K[0], green: K[1], blue: K[2], alpha: 1)); c.fill(CGRect(x: r.minX, y: r.minY, width: r.width * u, height: r.height)) }
     c.restoreGState()
   }
 }

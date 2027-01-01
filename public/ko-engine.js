@@ -260,6 +260,11 @@ else {
       const i = l.indexOf(' ', 6), ms = +l.slice(6, i) || 300, ok = KO.load(l.slice(i + 1)), r = ok && KO.go({ ms, all: true }), M = KO.MATE;
       postMessage('judge ' + JSON.stringify({ list: r ? r.list.map(([u, s]) => [u, Math.abs(s) > M - 200 ? Math.sign(s) * (10000 - (M - Math.abs(s))) : s]) : [] }));
     }
+    else if (l.startsWith('deep ')) {
+      /* dieper kijken naar een stelling: de beste zet en hoe die ervoor staat */
+      const i = l.indexOf(' ', 5), ms = +l.slice(5, i) || 300, ok = KO.load(l.slice(i + 1)), r = ok && KO.go({ ms }), M = KO.MATE, s = r ? r.bestScore : 0;
+      postMessage('deep ' + JSON.stringify(r ? { u: r.best, s: Math.abs(s) > M - 200 ? Math.sign(s) * (10000 - (M - Math.abs(s))) : s, d: r.depth } : {}));
+    }
     else if (l.startsWith('go')) {
       const g = k => (l.match(new RegExp(k + ' (\\d+)')) || [])[1], sm = l.split(' searchmoves ')[1], only = sm ? sm.trim().split(/\s+/) : null;
       const r = okPos && KO.go({ ms: +g('movetime') || 1000, depth: +g('depth') || 64, only, ...koStyle(skill, +fen.split(' ')[5] || 1, only) });
