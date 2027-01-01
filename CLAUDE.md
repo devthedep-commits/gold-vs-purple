@@ -72,7 +72,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **TODAY'S FIGHT** (`class Bout extends Fight` in `public/rush.js`): elke dag tien rondes, voor iedereen dezelfde stellingen (`dayD(n)`) en dezelfde baas
   (`dayB(n)`: maandag Pawn Boss, zondag King K.O.). Gevecht 1 = 1 januari 2027. Een poging per ronde; 8 of meer = K.O. Alleen de eerste keer per dag telt.
   Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. Affiche in het menu: `poster()`, knop `#mnTd`. Link om te delen: `?d=...`.
-- **FACE OFF** (`public/duo.js`, laadt pas als iemand op 2 PLAYERS tikt): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
+- **FACE OFF** (`public/duo.js`, laadt pas als iemand op FACE OFF tikt; de menuregel staat er alleen op een aanraakscherm): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
   Elke speler heeft een eigen assenstelsel; speler 2 is hetzelfde plaatje 180 graden gedraaid. Op zijn kant draait alles een kwartslag mee.
   Eerst naar 2 wint (`BO`), daarna hangt de riem om bij wie won (`D.belt`) en is er een volgende partij. Voorsprong voor een beginner: knop onderaan (+3 of +6 levens, `P.x`).
   De winnaar kan de uitslag versturen (`sendVs`); de link `?vs=1` opent FACE OFF meteen, ook voor wie de game niet kent.
@@ -84,12 +84,15 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Niveaus:** `LV` en per torenbaas `TWB[i].e`. Nagerekend met `node tools/rush/niveau.cjs beginner 14 1 -13 2 -` (leek, beginner, hobby, club).
   Streef: beginner wint niveau 1, hobby niveau 2, club niveau 3. Onder 0 doet de computer af en toe een rustige verkeerde zet (`nap`).
 - **Niveau 4 in drie stappen** (`HAND`, `hd4()`, `hdL`): ONE HAND, BOTH HANDS, NO MERCY. Winnen is een stap omhoog, drie keer op rij verliezen een stap terug.
-  Stap staat in `ST.h4`; wie de sticker BOSS SLAYER! al had begint op vol. De hint rekent altijd op volle kracht (`LV[5]`). Sterkte meten tegen een andere motor: zie `proeven/sterkte.cjs`.
+  Nog een tik op 4 kiest zelf de volgende stap. Stap staat in `ST.h4`; wie de sticker BOSS SLAYER! al had begint op vol. De hint rekent altijd op volle kracht (`LV[5]`). Sterkte meten tegen een andere motor: zie `proeven/sterkte.cjs`.
 - **Koning van de computer:** `kk` in `go()` (ko-engine.js) laat hem rokeren en niet zomaar met zijn koning lopen (niveau 1 tot en met stap BOTH HANDS).
 - **Laden:** `#ld` is het laadscherm (staat bovenaan de body, `LD(0..1)` = balk, `LD(2)` = weg, `LD(-1)` = mislukt, `LD(-2)` = traag). Een eerste bezoek wacht alleen op `TWR.rdy0`
   (stukken, koningen en de eerste baas), de rest komt erachteraan (`TWR.rdy`). Het openingenboek staat in `public/openings.bin` en laadt pas bij een gewone partij (`opnLoad`).
   De bazen zijn acht losse plaatjes in `public/boss/`; het bronbestand staat in `tools/klein/bron/`. Kleiner maken zonder verlies: `node tools/klein/png8.mjs in.png uit.png [x y b h]`.
   Geluid: eerst `AUD1`, de rest pas bij een gewone partij (`audPreload(true)`), drie tegelijk; op een trage of zuinige lijn alleen wat nodig is. Meten: `proeven/laden.mjs`.
+- **Eerste misser is gratis:** bij de allereerste klap kost een verkeerde zet geen hart en komt de wijzende hand terug.
+- **Woorden voor fouten:** `graad` in `index.html` en in `lib/classify.js` zijn dezelfde schaal (kleine fout, fout, blunder naar wat de zet kost). Pas ze altijd samen aan. Het grote BLUNDER-bord valt hooguit een keer per acht eigen zetten.
+- **Na de Hall of Fame meteen door:** knop NEXT ROUND of REMATCH onderaan (`#hof.go`).
 - **Uitslag staat vast bij mat:** `pendSet` schrijft hem meteen in `ST.pend`; `fin`/`bsFin` halen hem weg, `pendPay` telt hem alsnog als de pagina tussendoor dichtging.
 - **Doortikken:** een reeks snelle tikken op dezelfde plek telt niet voor een scherm dat daarna pas openging (`dof`, `tpS`). In K.O. RUSH zijn de knoppen van een uitslag 0,6 s dicht, CONTINUE 1,15 s.
 - **Achter K.O. RUSH, FACE OFF en het dagspel doet niets mee** (`inert`, `shield()` en de lagenregelaar boven `render()`).
@@ -104,6 +107,8 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Korte aankondiging:** het volle praatje alleen in partij 1 tot 3, op een nieuw niveau en elke vijfde partij (`cutIntro`). Punten tellen sneller na drie partijen.
 - **Eerste menu:** zolang iemand geen partij speelde staan alleen de vier spellen er (`#mnu.few`).
 - **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar. `tekst.mjs` maakt tekstplaten in de lettertypes van de game, `kijk.swift` haalt losse beelden uit een film om na te kijken.
+- **Oplevering (1 januari 2027):** video's, proefversie en overzicht staan in `oplevering/` (niet in git). Proefversie opnieuw bouwen: `node tools/preview/maak.mjs oplevering/preview`.
+  Alle proefritten, wijzigingsscripts en losse opnames staan in `~/gold-vs-purple-oud/werkmap-2027-01-01` (zie LEESMIJ.md daar). De oude versie is tag `oud-2027-01-01`.
 - **Nog te doen bij live zetten:** `db/rush.sql` draaien in Supabase (alleen na een ja), anders telt /stats de nieuwe spellen niet mee; `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
 
 ## Open werk (in deze volgorde, overleg eerst)
