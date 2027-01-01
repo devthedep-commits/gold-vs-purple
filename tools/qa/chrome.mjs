@@ -21,7 +21,7 @@ export async function chrome() {
       const c = (m, p) => send(m, p, S);
       await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable'); await c('Network.setBlockedURLs', { urls: ['*vercel.app*', '*checkattack.com*', '*stuby.nl*'] });
       const size = (w, h, z = 2, mobile = touch) => c('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: z, mobile });
-      await size(w, h, z); if (touch) await c('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await size(w, h, z); if (touch) await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       if (reduce) await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       if (pre) await c('Page.addScriptToEvaluateOnNewDocument', { source: pre });
       await c('Page.navigate', { url }); await sl(wait);
