@@ -101,8 +101,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .ph{display:flex;align-items:center;gap:6px;min-height:20px}
 .ph b{font:italic 400 20px/1 var(--hv);color:var(--c2);text-shadow:2px 2px 0 #000}
 .cb .ph b{color:#c9a6ff}
-.ph span{font:400 8px/1 var(--px);color:#d3c4ee;white-space:nowrap}
-.ph em{font:400 8px/1 var(--px);color:#000;background:#2bd46a;padding:3px 4px;box-shadow:2px 2px 0 #000;animation:pop .3s steps(3)}
+.ph span{font:400 9px/1 var(--px);color:#d3c4ee;white-space:nowrap}
+.ph em{font:400 9px/1 var(--px);color:#000;background:#2bd46a;padding:3px 4px;box-shadow:2px 2px 0 #000;animation:pop .3s steps(3)}
 .tls{display:flex;gap:3px;width:100%;max-width:200px}
 .pc.r .tls{justify-content:flex-end}
 .tl{position:relative;flex:1;max-width:36px;aspect-ratio:32/38;box-sizing:border-box;border:2px solid var(--c2);background:linear-gradient(var(--t1),var(--t2));box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 0 8px var(--gl),2px 2px 0 #000;display:grid;place-items:center}
@@ -183,7 +183,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 #dlg.bad #tag{background:#d32f2f}
 /* vaste hoogte: het bord mag niet verspringen als een tekst langer is. Een regel groot, twee regels kleiner */
 #txt{margin:5px 0 0;height:44px;display:grid;align-content:center;overflow:hidden;font:400 26px/1 var(--vt);letter-spacing:1px;color:#fff;text-transform:uppercase}#txt.l2{font-size:22px}#txt.l3{font-size:15px;line-height:14.5px;letter-spacing:.5px}#txt b{font-weight:400}#txt i{visibility:hidden;font-style:normal}
-.tug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font:400 8px var(--px);color:#d3c4ee}
+.tug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font:400 9px var(--px);color:#d3c4ee}
 .tug div{position:relative;display:flex;height:12px;border:2px solid #000;outline:1px solid rgba(255,255,255,.55);background:#000}
 .tug div::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #000}
 .tug i{flex:none;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
@@ -3130,7 +3130,7 @@ const EVCSS=`
 @keyframes evUp{0%{transform:translate(-50%,-50%) scale(.4)}20%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-170%) scale(1);opacity:0}}
 #evBar{position:absolute;left:0;right:0;top:100%;margin-top:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;z-index:6}
 @media (min-aspect-ratio:5/4){#evBar{left:100%;right:auto;top:0;margin:0 0 0 16px;width:230px;flex-direction:column}#evBar .hud{margin-left:0;order:-1;font-size:11px}#evBar .tg{font-size:9px}}
-#evBar .tg{font:400 8px var(--px);color:#fff;background:#0b0216;border:2px solid var(--sc);box-shadow:2px 2px 0 #000,0 0 10px var(--sc);padding:4px 5px;white-space:nowrap;animation:evIn .3s both}
+#evBar .tg{font:400 9px var(--px);color:#fff;background:#0b0216;border:2px solid var(--sc);box-shadow:2px 2px 0 #000,0 0 10px var(--sc);padding:4px 5px;white-space:nowrap;animation:evIn .3s both}
 #evBar .tg b{color:var(--sc);font-weight:400}#evBar .tg[data-h]{position:relative;cursor:pointer;pointer-events:auto}#evBar .tg[data-h]::after{content:'';position:absolute;inset:-12px -8px}#evBar .tg u{display:inline-block;margin:-4px -5px -4px 6px;padding:4px 5px;background:var(--sc);color:#0b0216;text-decoration:none}
 #evBar .hud{margin-left:auto;font:400 9px var(--px);color:#fff;background:#0b0216;border:2px solid #ffc21a;box-shadow:2px 2px 0 #000,0 0 10px rgba(255,194,26,.6);padding:4px 6px;white-space:nowrap}
 #evBar .hud b{color:#ffe066;font-weight:400}#frame #evBar .hud.z0{display:none}
@@ -3323,7 +3323,7 @@ const EVCSS=`
 body.evrage #board .sq img.rgin{animation:xRgi .4s steps(6)!important}@keyframes xRgi{0%{transform:scale(1.7);filter:brightness(6)}60%{transform:scale(.85)}}
 body.evrage #board .sq img.${'${EVOP}'}{filter:drop-shadow(0 0 6px #ff3a1a);animation:xRg .18s steps(2) infinite}@keyframes xRg{50%{transform:translate(1px,-1px)}}
 body.evrage #frame{border-color:#ff4a1a;box-shadow:0 0 0 3px #3b0a00,0 0 40px rgba(255,70,20,.9),0 30px 50px rgba(0,0,0,.7)}
-body.evgiant #frame{border-color:#a259ff;box-shadow:0 0 0 3px #1a0040,0 0 40px rgba(162,89,255,.8),0 30px 50px rgba(0,0,0,.7)}
+#duo canvas{transition:opacity .35s}body.evgiant #duo canvas{opacity:0}body.evgiant #frame{border-color:#a259ff;box-shadow:0 0 0 3px #1a0040,0 0 40px rgba(162,89,255,.8),0 30px 50px rgba(0,0,0,.7)}
 body.evzom #frame{border-color:#5aff3a;box-shadow:0 0 0 3px #06200a,0 0 36px rgba(80,255,60,.6),0 30px 50px rgba(0,0,0,.7)}
 #evBar .tg .ht{display:inline-block;vertical-align:-3px;margin-left:4px;height:12px}#evBar .tg .ht svg{width:13px;height:12px;display:block}#evBar .tg .ht.off{opacity:.25}
 #evBar .tg .lm{display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:-2px;background:#1c2a1c;border:2px solid #000;box-sizing:border-box}#evBar .tg .lm.on{background:#39ff14;box-shadow:0 0 8px #39ff14}
@@ -3434,6 +3434,8 @@ function evTag(k,h,sc,cls){let t=$(`#evBar [data-k="${k}"]`);if(!t){t=document.c
 const evTagOff=k=>{const t=$(`#evBar [data-k="${k}"]`);if(t)t.remove()};
 function evHudSet(){const h=$('#evHud');if(!h)return;h.innerHTML=`SCORE <b>${nf6(Math.max(0,EVS.show))}</b>`;h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump')}
 /* punten erbij: munten vliegen van (x,y) op het scherm naar de teller */
+/* wie gewonnen staat krijgt niets meer voor stukken, wel voor snel mat: 3000, elke zet 150 minder (zie FINISH BONUS in scoreCalc) */
+function endTag(){const E=EVS;if(!E||!E.endN||over)return;const v=Math.max(0,3000-150*(hist.filter(x=>x.color===pc).length+1-E.endN));evTag('end',v?`MATE NOW <b>+${nf(v)}</b>`:'GO FOR <b>MATE</b>','#39ff14')}
 function evAdd(key,label,n,from,coins){if(!EVS||!n)return;$('#evHud')?.classList.remove('z0');EVS.pts+=n;if(!EVS.rows[key]){EVS.rows[key]={l:label,v:0,c:0};EVS.order.push(key)}EVS.rows[key].v+=n;EVS.rows[key].c++;(EVS.pp[hist.length]=EVS.pp[hist.length]||[]).push([key,n]);
  const h=$('#evHud');if(!h||!from||n<0){EVS.show+=n;evHudSet();return}const hr=h.getBoundingClientRect(),tx=hr.left+hr.width-24,ty=hr.top+hr.height/2,k=coins||Math.min(20,Math.max(4,n/100|0)),step=n/k;
  for(let i=0;i<k;i++){const c=eS(`<i class="coin" style="left:${from.x}px;top:${from.y}px"></i>`,1400);const a=Math.random()*6.28,d=20+Math.random()*50;requestAnimationFrame(()=>{c.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-25}px)`});
@@ -3463,8 +3465,8 @@ function lootSet(items,mv){const pay=d=>{stBusy(d+(items.length-1)*350+60);items
 /* na de zet van King K.O.: buit afrekenen, verloren stukken tellen mee, en staat de partij gewonnen? */
 function evBot(mv){const L=EVS.loot;if(L){EVS.loot=null;evTagOff('hold');if(mv.captured&&mv.to===L.sq)setTimeout(()=>{const c=eC(mv.to);eB(`<div class="pop" style="left:${c.x}px;top:${c.y-c.h*.5}px;color:#d9b3ff">STOLEN!</div>`,1400);evTag('hold','KING K.O. <b>STOLE IT</b>','#a259ff');setTimeout(()=>evTagOff('hold'),2800)},MOVE_MS);else L.pay(MOVE_MS*.9)}
  if(mv.captured){EVS.streak=0;const v=EVV[mv.captured]||0;if(!EVS.endN)setTimeout(()=>{try{const c=eC(mv.to);eB(`<div class="pop" style="left:${c.x}px;top:${c.y-c.h*.3}px;color:#ff6a6a">-${v}</div>`,1200);evAdd('cap','MATERIAL',-v)}catch(e){}},MOVE_MS)}
- const lead=(pc==='w'?evW:-evW)-dgV();if(!EVS.endN&&lead>=700&&!g.in_checkmate()){EVS.endN=Math.max(1,hist.filter(x=>x.color===pc).length);evTag('end','PIECES PAY 0 · <b>MATE FAST</b>','#39ff14');setTimeout(()=>{if(!over&&ruFree(3))eStamp('END IT!','MATE FAST',eH()*.38,1900)},MOVE_MS+200)}
- else if(EVS.endN&&lead<300){EVS.endN=0;evTagOff('end')}}
+ const lead=(pc==='w'?evW:-evW)-dgV();if(!EVS.endN&&lead>=700&&!g.in_checkmate()){EVS.endN=Math.max(1,hist.filter(x=>x.color===pc).length);endTag();setTimeout(()=>{if(!over&&ruFree(3))eStamp('END IT!','EVERY MOVE COSTS 150',eH()*.38,1900)},MOVE_MS+200)}
+ else if(EVS.endN&&lead<300){EVS.endN=0;evTagOff('end')}else endTag()}
 function evMove(mv,who){if(!EVS||over&&!mv)return;const me=who==='me',got=[],zk=xMove(mv,me);
  for(const k of['crate','coin']){const o=EVS[k];if(o&&mv.to===o.sq){EVS[k]=null;if(me)got.push({k,o,mv});else{EVS.botLoot={sq:mv.to,k,o};setTimeout(()=>evGrab(k,o,mv,false),MOVE_MS*.9)}}}
  const b=EVS.bounty;if(b){if(!me&&mv.from===b.sq){b.sq=mv.to;const p=ePct(b.sq);b.el.style.left=p.l+'%';b.el.style.top=p.t+'%'}else if(me&&mv.to===b.sq&&mv.captured){EVS.bounty=null;got.push({k:'bty',o:b,mv})}}
@@ -3722,7 +3724,8 @@ const xClk=()=>!clk.on||clk[pc]>45000;
 function xDue(){if(EVS.rev)return revive;if(EVS.train&&EVS.train.left<=0)return trainHit;if(EVS.zom&&EVS.zom.left<=0)return zomEnd;if(EVS.rage&&EVS.rage.left<=0)return rageEnd;if(EVS.giant&&EVS.giant.left<=0)return giantOff;if(EVS.bomb&&EVS.bomb.done)return bombBoom;if(EVS.rush&&EVS.rush.done)return rushEnd;return null}
 
 /* ---------- GIANT KING K.O. ---------- */
-function giantPose(o){/* breed: links naast het bord, hoog scherm: achter het bord */const b=xB(o),wide=b.x>o.W*.2;const k=wide?Math.min(o.H*.95/44,(b.x+b.w*.25)/34):o.W/44;return wide?{x:b.x*.5+b.w*.02,y:o.H*1.02,k}:{x:o.W/2,y:b.y+b.h*.5,k}}
+/* hij neemt de plek van de vechters in: zijn kop en vuisten steken boven het bord (of het tekstvak) uit, de rest valt erachter */
+function giantPose(o){const D=$('#duo').getBoundingClientRect(),S=o.S;if(D.height>43&&D.width>120){const k=Math.min(D.height/12.5,D.width/27)/S;return{x:(D.left+D.width/2)/S,y:(D.top+D.height*.52)/S+26*k,k}}const b=xB(o),wide=b.x>o.W*.2;const k=wide?Math.min(o.H*.95/44,(b.x+b.w*.25)/34):o.W/44;return wide?{x:b.x*.5+b.w*.02,y:o.H*1.02,k}:{x:o.W/2,y:b.y+b.h*.5,k}}
 async function giant(){const B=document.body,G={hp:8,left:8,hurt:0,heal:0,dead:0,mode:'in',at:performance.now()};B.classList.add('evgiant');
  const under=G.under=xScene(1,(c,t,W,H,dt,o)=>{const p=giantPose(o),b=xB(o);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16043a');g.addColorStop(.6,'#4a0f96');g.addColorStop(1,'#1a0638');c.globalAlpha=xq(t,0,.8);c.fillStyle=g;c.fillRect(0,0,W,H);c.globalAlpha=.13*xq(t,0,.8);xRays(c,p.x,H*.42,14,W*1.3,'#c88aff',t*.12);c.globalAlpha=1;
   if(Math.random()<.5)xPt(o,{x:eR(0,W),y:H+4,vy:-eR(14,46),vx:eR(-5,5),s:eR(1,4)|0,life:eR(1.5,3.2),c:['#e0c8ff','#a259ff','#5a1ac0']});
@@ -3911,7 +3914,7 @@ function xWho(S){const V=g.moves({verbose:true}),now=[...new Set(V.filter(m=>m.t
 const xCanStep=S=>{const w=xWho(S);if(!w)return null;const one=w.L.length===1;return[[...w.L,S],`${one?`THIS ${PNAME[g.get(w.L[0]).type]}`:'THESE PIECES'}${w.n>1?' CAN<br>DO IT IN 2 MOVES':'<br>CAN DO IT'}`]};
 const xTg=k=>[$(`#evBar [data-k="${k}"]`)].filter(Boolean),xOf=(L,c)=>L.filter(s=>{const p=g.get(s);return p&&p.color===c&&p.type!=='k'});
 const XINFO={
- giant:()=>{const G=EVS.giant,o=G.under,p=giantPose(o),S=o.S,b=eBR(),wide=b.left>eW()*.2,x=(p.x-15*p.k)*S,y=(p.y-37*p.k)*S;giantTag(G);return['THE GIANT','#c88aff',[[[wide?{x,y,w:Math.min(b.left-14,(p.x+15*p.k)*S)-x,h:eH()*.78-y}:{x:b.left+b.width*.15,y:Math.max(3,y),w:b.width*.7,h:b.top-40-Math.max(3,y)}],'GOOD MOVES<br>HURT HIM'],[[G.el],'BAD MOVES<br>HEAL HIM'],[xTg('gi'),'BEAT HIM IN<br>8 MOVES: +4000']]]},
+ giant:()=>{const G=EVS.giant,b=eBR(),D=$('#duo').getBoundingClientRect();giantTag(G);return['THE GIANT','#c88aff',[[[D.height>43?{x:D.left+4,y:D.top,w:D.width-8,h:D.height}:{x:b.left+b.width*.15,y:3,w:b.width*.7,h:b.height*.3}],'GOOD MOVES<br>HURT HIM'],[[G.el],'BAD MOVES<br>HEAL HIM'],[xTg('gi'),'BEAT HIM IN<br>8 MOVES: +4000']]]},
  train:()=>{const T=EVS.train,L=[...F].map(f=>f+T.row),m=xOf(L,pc);return['GHOST TRAIN','#ff5ad9',[[L,'TRAIN COMES HERE<br>IN 3 MOVES',{row:1}],[xOf(L,EVOP),'IT HITS HIS PIECES<br>+400 EACH'],m.length?[m,'MOVE YOURS<br>OFF THE RAILS']:[L,'KEEP YOURS<br>OFF THE RAILS',{row:1}]]]},
  zombie:()=>{const Z=[...EVS.zom.m],w=c=>Z.filter(q=>q[1]===c).map(q=>q[0]);return['ZOMBIE PAWNS','#39ff14',[[w(pc),'THESE ARE<br>YOURS'],[w(EVOP),'THESE ARE HIS<br>TAKE ONE: +300'],[xTg('zo'),'AT SUNRISE THEY<br>ARE ALL GONE']]]},
  rage:()=>{rageTag(EVS.rage);return['HIS RAGE','#ff6a1a',[[evPieces(EVOP,'qrbnk'),'HE PLAYS STRONGER<br>FOR 3 MOVES'],[evPieces(pc,'qrbn'),'DO NOT LOSE MORE<br>THAN YOU TAKE'],[xTg('ra'),'SURVIVE THIS<br>+2500']]]},
@@ -4596,7 +4599,7 @@ addEventListener('pagehide',svClk);document.addEventListener('visibilitychange',
 /* wie een verloren partij laat liggen voor een nieuwe, is zijn reeks kwijt */
 function svLost(k){const s=svGet(k);if(!s||!ST.sk||!(s.hist.length>11))return;if((s.st.col==='w'?s.evW:-s.evW)<=-350){ST.sk=0;save()}}
 function svLoad(k){const s=svGet(k);if(!s){svDel(k);return false}try{CHG=null;chBack();if(s.ch&&s.chp){CHG=s.ch;ST.chp=s.chp}if(s.bs)bsIn(s.bs.i);else Object.assign(ST,s.st);for(const q of['#mnu','#vs','#end'])$(q).classList.remove('on');newGame(1);if(s.bs)setScene(BS.b.sc);DG=Array.isArray(s.dg)?s.dg.filter(k=>DGV[k]):[];hist=s.hist;capt=s.capt;myMoves=s.mm;gid=s.gid;evW=s.evW;sacs=s.sacs;brills=s.brills;worstEv=s.worstEv;fired=s.fired||{};gameEv=new Set(s.ge);
- g={history:o=>o&&o.verbose?s.vh:s.san};const t=new Chess();t.load(s.fen);const e=s.ev;Object.assign(EVS,{mode:s.st.mode,pts:e.pts,show:e.pts,rows:e.rows,order:e.order,used:new Set(e.used),next:Math.max(e.next,hist.filter(x=>x.color===pc).length+1),sdAt:e.sdAt<0?Infinity:e.sdAt,sd:e.sd,endN:e.endN,hints:e.hints,undos:e.undos,pp:e.pp,vip:e.vip,gst:e.gst});last=s.last;evCommit(t);EVS.res=EVS.lock;if(s.bs)Object.assign(BS,{next:Math.max(s.bs.next,bsN()+1),seen:s.bs.seen||{},life:s.bs.life,last:s.bs.last,dr:s.bs.dr});evHudSet();if(clk.on){clk.w=s.ck[0];clk.b=s.ck[1];clk.last=0;clkDraw()}if(EVS.endN)evTag('end','PIECES PAY 0 · <b>MATE FAST</b>','#39ff14');hud();return true}catch(e){console.error('verder',e);svDel(k);if(BS)bsStop();return false}}
+ g={history:o=>o&&o.verbose?s.vh:s.san};const t=new Chess();t.load(s.fen);const e=s.ev;Object.assign(EVS,{mode:s.st.mode,pts:e.pts,show:e.pts,rows:e.rows,order:e.order,used:new Set(e.used),next:Math.max(e.next,hist.filter(x=>x.color===pc).length+1),sdAt:e.sdAt<0?Infinity:e.sdAt,sd:e.sd,endN:e.endN,hints:e.hints,undos:e.undos,pp:e.pp,vip:e.vip,gst:e.gst});last=s.last;evCommit(t);EVS.res=EVS.lock;if(s.bs)Object.assign(BS,{next:Math.max(s.bs.next,bsN()+1),seen:s.bs.seen||{},life:s.bs.life,last:s.bs.last,dr:s.bs.dr});evHudSet();if(clk.on){clk.w=s.ck[0];clk.b=s.ck[1];clk.last=0;clkDraw()}endTag();hud();return true}catch(e){console.error('verder',e);svDel(k);if(BS)bsStop();return false}}
 
 /* ---------- PAST HET NIVEAU? drie keer op rij verloren of gewonnen: het eindscherm stelt een ander niveau voor ---------- */
 let lvTip=0;
@@ -4836,8 +4839,8 @@ h1,h2,h3{font:italic 400 40px/1 var(--hv);background:linear-gradient(#fff 0 26%,
 .fl.ok canvas.bg{filter:brightness(.75)}.fl.ok canvas.bo{transform:rotate(82deg) translate(-6%,28%) scale(.8);animation:none;filter:grayscale(.75) brightness(.55)}.fl.ok::after{content:'K.O.';position:absolute;left:44%;top:24px;font:italic 400 38px/1 var(--hv);color:#ff2a6d;border:5px solid;padding:3px 12px;transform:rotate(-12deg);text-shadow:2px 2px 0 #000;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000}.fl.nw::after{animation:stm .4s cubic-bezier(.3,0,.3,1)}@keyframes stm{from{transform:rotate(-40deg) scale(4);opacity:0}}
 .fl.se{border-color:#ffe066;box-shadow:0 0 22px var(--c);z-index:2}
 .inf{position:relative;z-index:3;flex:none;padding:14px 16px 16px;background:linear-gradient(#1f0a42,#0b0216);border-top:4px solid var(--c);display:flex;flex-direction:column;gap:11px}.inf h3{font-size:31px;align-self:flex-start;white-space:nowrap}.inf .st{font-size:9px;line-height:1.9;color:#d8c8f4;min-height:30px}
-.rw{display:flex;gap:8px;font-size:8px;align-items:center;flex-wrap:wrap}.rw span{display:flex;gap:6px;align-items:center;background:#000;padding:7px 9px;color:#ffe066}.rw .ru{color:#fff;background:var(--c);color:#000}
-.pw{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:8px;color:#b9a4d8;align-items:center}.pw i{display:flex;gap:3px}.pw i u{flex:1;height:9px;background:#2a1650}.pw i u.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.rw{display:flex;gap:8px;font-size:9px;align-items:center;flex-wrap:wrap}.rw span{display:flex;gap:6px;align-items:center;background:#000;padding:7px 9px;color:#ffe066}.rw .ru{color:#fff;background:var(--c);color:#000}
+.pw{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:9px;color:#b9a4d8;align-items:center}.pw i{display:flex;gap:3px}.pw i u{flex:1;height:9px;background:#2a1650}.pw i u.on{background:var(--c);box-shadow:0 0 6px var(--c)}
 /* gevecht */
 #fig{background:#000;z-index:20}#fig>canvas{position:absolute;inset:0;width:100%;height:100%}.hp{position:absolute;top:18px;left:14px;right:14px;display:flex;gap:10px;z-index:2;transition:opacity .3s}.hp div{flex:1;font-size:8px}.hp div:last-child{text-align:right}.hp s{display:block;height:18px;margin-top:7px;background:#3a0a1a;border:3px solid #fff;box-shadow:0 0 0 2px #000;text-decoration:none;overflow:hidden}.hp s i{display:block;height:100%;width:100%;background:linear-gradient(#fff3a0,#ffc42e 50%,#e07a00);transition:width .25s}.hp div:last-child s i{margin-left:auto;background:linear-gradient(#fff,var(--c) 50%)}
 .bn{position:absolute;left:0;right:0;z-index:3;text-align:center;pointer-events:none}.bn b{display:inline-block;font:italic 400 min(17vw,110px)/1 var(--hv);color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:6px 7px 0 var(--c);white-space:nowrap;animation:bnI .4s cubic-bezier(.2,1.5,.4,1) both}@keyframes bnI{from{transform:scale(3.4) rotate(-9deg);opacity:0}}

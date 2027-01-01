@@ -58,7 +58,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 ## Nieuw op branch `next` (januari 2027, nog niet live)
 - **K.O. RUSH** (`public/rush.js`, stellingen in `public/rush-data.js`): mat in 1 of 2 is een klap. `Ring` = de vechters, `Board` = het bord,
   `Fight` = de regels. `RUSH_INIT(X)` krijgt alles uit index.html en geeft `RSH` terug. De eerste klap is het eerste wat een nieuwe speler ziet (`FRESH`).
-  Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. Uitdaging met schim: link `?r=...`.
+  Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. `schoon.mjs` haalt stellingen weg waar een tweede zet ook mat zet. Uitdaging met schim: link `?r=...`.
 - **Houdingen en aanvallen in de ring:** tekenwerk staat tussen `/*<poses>*/` en `/*</poses>*/`. `PZ(i,p)`: 3 uithalen, 4 slaan, 5 geraakt, 6 hard geraakt.
   Jij slaat per stuk anders (`atk`, raakmoment in `HITW`), elke baas slaat (`stk`, raakt altijd op .27 s), rust (`REST`) en gaat K.O. (`koDraw`) op zijn eigen manier.
 - **De hoek (`PK`, `offer`, `take`, `corner`):** na elke baas kies je 1 van 2 hulpjes. De aanbiedingen hangen aan het startgetal, dus een uitgedaagde vriend krijgt dezelfde.
@@ -74,11 +74,21 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
   Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. Affiche in het menu: `poster()`, knop `#mnTd`. Link om te delen: `?d=...`.
 - **FACE OFF** (`public/duo.js`, laadt pas als iemand op 2 PLAYERS tikt): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
   Elke speler heeft een eigen assenstelsel; speler 2 is hetzelfde plaatje 180 graden gedraaid. Op zijn kant draait alles een kwartslag mee.
+  Eerst naar 2 wint (`BO`), daarna hangt de riem om bij wie won (`D.belt`) en is er een volgende partij. Voorsprong voor een beginner: knop onderaan (+3 of +6 levens, `P.x`).
+  De winnaar kan de uitslag versturen (`sendVs`); de link `?vs=1` opent FACE OFF meteen, ook voor wie de game niet kent.
 - **Vechters bij het gewone bord:** `RSH.corner` op canvas `#duo`. De schade is de waarde van het geslagen stuk. `hudSpot()` bepaalt de plek.
+- **Toren:** je vecht in de kamer van de baas (`roomBG`, zelfde tekening als in de toren). Een gevecht blijft per verdieping bewaard (vakje `t0` tot `t7`, `bs` in `svGame`) en gaat verder via
+  GO ON in de toren of CONTINUE in het menu. Een dreiging die liep (touw, gif, vuur) komt niet terug.
+- **Reuzenkoning:** neemt de plek van de vechters in (`giantPose` rekent vanaf `#duo`).
 - **MOVE LIST:** 18 matpatronen (`MVS`, `special()`), opgeslagen in `ST.rush.mv`. Telt ook in gewone partijen (`MT5`).
 - **Niveaus:** `LV` en per torenbaas `TWB[i].e`. Nagerekend met `node tools/rush/niveau.cjs beginner 14 1 -13 2 -` (leek, beginner, hobby, club).
   Streef: beginner wint niveau 1, hobby niveau 2, club niveau 3. Onder 0 doet de computer af en toe een rustige verkeerde zet (`nap`).
-- **CONTINUE:** na verlies blijft de schade (`DG`): hij mist het duurste stuk dat je sloeg. Maximaal 4. Score telt dan als een niveau lager.
+- **Niveau 4 in drie stappen** (`HAND`, `hd4()`, `hdL`): ONE HAND, BOTH HANDS, NO MERCY. Winnen is een stap omhoog, drie keer op rij verliezen een stap terug.
+  Stap staat in `ST.h4`; wie de sticker BOSS SLAYER! al had begint op vol. De hint rekent altijd op volle kracht (`LV[5]`). Sterkte meten tegen een andere motor: zie `proeven/sterkte.cjs`.
+- **Koning van de computer:** `kk` in `go()` (ko-engine.js) laat hem rokeren en niet zomaar met zijn koning lopen (niveau 1 tot en met stap BOTH HANDS).
+- **CONTINUE:** na verlies blijft de schade (`DG`): hij mist het duurste stuk dat je sloeg. Maximaal 4. De score telt een niveau lager per 6,5 pion aan stukken (`lvD`).
+- **UNDO** neemt ook de bonus van die zet terug, een fout blijft staan. Een verloren partij laten liggen en een nieuwe beginnen kost je reeks (`svLost`).
+- **Stempels met een klok erbij** staan klein bij de vechters (`bzSide`), niet over het bord: de klok loopt door.
 - **LAST HIT:** `finMo()` meldt mat in 1 op niveau 1 en 2 en op toren 1 tot 6. **Pat:** `stWarn()` waarschuwt als je op winst staat.
 - **Geluid:** alles loopt via `OUT(c)` (begrenzer, dus nooit meer overstuurd). `capSnd()` maakt een slag zwaarder naarmate het stuk meer waard is.
 - **Korte aankondiging:** het volle praatje alleen in partij 1 tot 3, op een nieuw niveau en elke vijfde partij (`cutIntro`). Punten tellen sneller na drie partijen.
