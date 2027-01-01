@@ -23,7 +23,7 @@ class Duo {
   for (const P of this.P) { P.hp = HP; P.ok = false; P.st = -9; P.bd.P = []; P.bd.old = null; P.bd.hint = P.bd.last = null; P.k.fx = []; this.set(P, 'in') } vo('GET READY'); SFX.start && SFX.start(); this.say(null, 'READY?', .8, 1); this.at(1, () => { SFX.gong && SFX.gong(); vo('FIGHT'); this.say(null, 'FIGHT!', .7, 1.25); for (const P of this.P) this.set(P, 'idle'); this.next() }) }
  /* groot woord midden op het bord van een speler, of van allebei */
  say(P, s, d, z = 1, g, y = .5) { for (const p of P ? [P] : this.P) p.k.text(s, this.W / 2, p.bd.y + this.s * y, this.s * .19 * z, '#fff', d, { f: 1, r: -.05, up: 6, g: g || p.C.g }) }
- sub(P, s, d, k = '#fff', y = .66) { P.k.text(s, this.W / 2, P.bd.y + this.s * y, Math.min(this.s * .05, this.s * .9 / s.length), k, d, { up: 4 }) }
+ sub(P, s, d, k = '#fff', y = .66) { P.k.text(s, this.W / 2, P.bd.y + this.s * y, Math.min(this.s * .05, this.s * .9 / s.length), k, d, { up: 4, pk: .12 }) }
  next(from) { this.id++; const p = this.p = this.D[this.di++ % this.D.length]; this.state = 'busy'; snd.wave(); for (const P of this.P) { P.g = new Chess(p.f + ' w - - 0 1'); P.st = -9; P.busy = 0; P.bd.last = null; if (P.s === 'stun') this.set(P, 'idle'); P.bd.show(p.f, from) } this.at(.2, () => { this.state = 'play'; this.pt = this.T }) }
  free(P) { return this.state === 'play' && !P.busy }
  move(P, a, b) { if (!this.free(P)) return false; const m = P.g.move({ from: a, to: b, promotion: 'q' }); if (!m) return false; P.busy = 1; P.bd.last = [a, b]; const id = this.id;
