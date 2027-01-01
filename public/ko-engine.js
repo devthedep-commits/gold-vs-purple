@@ -232,9 +232,11 @@ const KO = (() => {
     let pickd = done[0];
     /* kk: wie nog mag rokeren loopt niet voor de lol met zijn koning, en rokeert graag */
     const walk = m => !kk || ph <= 12 || !(cast & (stm ? 12 : 3)) || (bd[m & 127] & 7) !== 6 ? 0 : (m >> 17 & 3) === 2 ? -spread * .6 : spread * 1.5;
-    if (spread && done.length > 1 && done[0].v < MATE - 200) { let bs = -Infinity; for (const r of done) { if (r.v < done[0].v - spread * 2) continue; const s = r.v + spread * (rnd() + rnd()) - (r === done[0] ? 0 : walk(r.m)); if (s > bs) { bs = s; pickd = r } } }
-    /* nap: even niet opletten. Hij ziet de kans of het gevaar niet en doet zomaar een rustige zet, maar nooit recht in een mat die hij al zag */
-    if (nap && done.length > 3 && done[0].v < MATE - 200 && rnd() < nap) { const C = done.filter(r => r.v > done[0].v - 950 && r.v > 200 - MATE && !bd[r.m >> 7 & 127]); if (C.length) pickd = C[rnd() * C.length | 0] }
+    /* oog: staat het stuk daar op het eerste gezicht beter of slechter? Slordig is menselijk, een paard dat zomaar terug naar huis loopt niet */
+    const e0 = spread ? evaluate() : 0, oog = m => { if (bd[m >> 7 & 127] || (bd[m & 127] & 7) < 2 || !make(m)) return 0; const e = -evaluate() - e0; undo(); return e };
+    if (spread && done.length > 1 && done[0].v < MATE - 200) { let bs = -Infinity; for (const r of done) { if (r.v < done[0].v - spread * 2) continue; const s = r.v + spread * (rnd() + rnd()) - (r === done[0] ? 0 : walk(r.m) + (oog(r.m) < -8 ? spread * .8 : 0)); if (s > bs) { bs = s; pickd = r } } }
+    /* nap: even niet opletten. Hij ziet de kans of het gevaar niet en doet een zet die er goed uitziet, maar nooit recht in een mat die hij al zag */
+    if (nap && done.length > 3 && done[0].v < MATE - 200 && rnd() < nap) { const C = done.filter(r => r.v > done[0].v - 950 && r.v > 200 - MATE && !bd[r.m >> 7 & 127]), K = C.filter(r => oog(r.m) >= -8 && !walk(r.m)), N = K.length ? K : C; if (N.length) pickd = N[rnd() * N.length | 0] }
     return { list: all ? done.map(r => [uci(r.m), r.v]) : undefined, uci: uci(pickd.m), score: pickd.v, best: uci(done[0].m), bestScore: done[0].v, depth: dn, nodes, ms: now() - t0 };
   }
   function perft(d, ply = 0) { const a = ply * 256, z = gen(ply, false); let n = 0; for (let i = a; i < z; i++) { if (!make(MV[i])) continue; n += d > 1 ? perft(d - 1, ply + 1) : 1; undo() } return n }
@@ -244,7 +246,7 @@ const KO = (() => {
 })();
 
 /* niveau -20..20 naar slordigheid: 20 speelt altijd de beste zet, met in de opening een klein beetje afwisseling; onder nul let hij soms even niet op */
-const koStyle = (skill, fullmove, only) => skill < 0 ? { spread: 181, blunder: .4, nap: only ? 0 : -skill / 20 } : skill >= 20 ? { spread: fullmove <= 5 && !only ? 12 : 0, blunder: 0 } : { spread: Math.round(175 * Math.pow(1 - skill / 20, 1.5)) + 6, blunder: .4 * Math.pow(1 - skill / 20, 2), kk: 1 };
+const koStyle = (skill, fullmove, only) => skill < 0 ? { spread: 181, blunder: .4, nap: only ? 0 : -skill / 20, kk: 1 } : skill >= 20 ? { spread: fullmove <= 5 && !only ? 12 : 0, blunder: 0 } : { spread: Math.round(175 * Math.pow(1 - skill / 20, 1.5)) + 6, blunder: .4 * Math.pow(1 - skill / 20, 2), kk: 1 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { ...KO, koStyle };
 else {
