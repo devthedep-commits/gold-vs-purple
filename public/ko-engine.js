@@ -117,7 +117,7 @@ const KO = (() => {
           if (free) { let v = PASS[rr]; mm += v >> 1; const st = s + up, dk = Math.max(Math.abs((ek & 7) - f + 1), Math.abs((ek >> 4) - (st >> 4))), ok = Math.max(Math.abs((king[c] & 7) - f + 1), Math.abs((king[c] >> 4) - (st >> 4))); v += (dk - ok) * rr * 2; if (!(st & 0x88) && bd[st]) v = v * .6 | 0; ee += v }
           continue;
         }
-        if (t === 6) { if (ph > 8) { let sh = 0; for (let j = -1; j < 2; j++) { const a = s + up + j, b = a + up; if (!(a & 0x88) && bd[a] === c * 8 + 1) sh += 11; else if (!(b & 0x88) && bd[b] === c * 8 + 1) sh += 6; const g = f + j; if (g > 0 && g < 9 && !pf[c][g]) sh -= 13 } mm += sh } continue }
+        if (t === 6) { if (ph > 8) { let sh = 0; for (let j = -1; j < 2; j++) { const a = s + up + j, b = a + up; if (!(a & 0x88) && bd[a] === c * 8 + 1) sh += 11; else if (!(b & 0x88) && bd[b] === c * 8 + 1) sh += 6; const g = f + j; if (g > 0 && g < 9 && !pf[c][g]) sh -= 13 } mm += sh + (cast & (c ? 4 : 1) ? 10 : 0) + (cast & (c ? 8 : 2) ? 6 : 0) } continue }
         if (t < 4) minor[c]++; else heavy[c]++; if (t === 3) bishops[c]++;
         let mob = 0, near = 0; const D = t === 2 ? N : K, a = t === 4 ? 4 : 0, z = t === 3 ? 4 : 8;
         for (let j = a; j < z; j++) { let x = s + D[j]; while (!(x & 0x88)) { const p = bd[x], dx = (x & 7) - (ek & 7), dy = (x >> 4) - (ek >> 4); if (dx < 2 && dx > -2 && dy < 2 && dy > -2) near++; if (p) { if (p >> 3 !== c) mob++; break } mob++; if (t === 2) break; x += D[j] } }
@@ -206,7 +206,7 @@ const KO = (() => {
   const uci = m => sqS(m & 127) + sqS(m >> 7 & 127) + (m >> 14 & 7 ? ' pnbrq'[m >> 14 & 7] : '');
 
   /* spread: hoeveel (in honderdsten pion) de zet van de beste mag afwijken. Zo speelt een laag niveau menselijk slordig. */
-  function go({ ms = 1000, depth = 64, only = null, spread = 0, blunder = 0, nap = 0, rnd = Math.random, info = null, all = false } = {}) {
+  function go({ ms = 1000, depth = 64, only = null, spread = 0, blunder = 0, nap = 0, kk = 0, rnd = Math.random, info = null, all = false } = {}) {
     const t0 = now(); tEnd = t0 + ms; stop = false; nodes = 0; sp = 0; kill.fill(0); for (let i = 0; i < hist.length; i++) hist[i] >>= 3;
     const z = gen(0, false); let L = []; for (let i = 0; i < z; i++) { const m = MV[i]; if (make(m)) { undo(); if (!only || only.includes(uci(m))) L.push({ m, v: -INF, o: 0 }) } }
     if (!L.length) return null;
@@ -230,7 +230,9 @@ const KO = (() => {
       if (now() - t0 > ms * .6) break;
     }
     let pickd = done[0];
-    if (spread && done.length > 1 && done[0].v < MATE - 200) { let bs = -Infinity; for (const r of done) { if (r.v < done[0].v - spread * 2) continue; const s = r.v + spread * (rnd() + rnd()) * 1; if (s > bs) { bs = s; pickd = r } } }
+    /* kk: wie nog mag rokeren loopt niet voor de lol met zijn koning, en rokeert graag */
+    const walk = m => !kk || ph <= 12 || !(cast & (stm ? 12 : 3)) || (bd[m & 127] & 7) !== 6 ? 0 : (m >> 17 & 3) === 2 ? -spread * .6 : spread * 1.5;
+    if (spread && done.length > 1 && done[0].v < MATE - 200) { let bs = -Infinity; for (const r of done) { if (r.v < done[0].v - spread * 2) continue; const s = r.v + spread * (rnd() + rnd()) - (r === done[0] ? 0 : walk(r.m)); if (s > bs) { bs = s; pickd = r } } }
     /* nap: even niet opletten. Hij ziet de kans of het gevaar niet en doet zomaar een rustige zet, maar nooit recht in een mat die hij al zag */
     if (nap && done.length > 3 && done[0].v < MATE - 200 && rnd() < nap) { const C = done.filter(r => r.v > done[0].v - 950 && r.v > 200 - MATE && !bd[r.m >> 7 & 127]); if (C.length) pickd = C[rnd() * C.length | 0] }
     return { list: all ? done.map(r => [uci(r.m), r.v]) : undefined, uci: uci(pickd.m), score: pickd.v, best: uci(done[0].m), bestScore: done[0].v, depth: dn, nodes, ms: now() - t0 };
@@ -242,7 +244,7 @@ const KO = (() => {
 })();
 
 /* niveau -20..20 naar slordigheid: 20 speelt altijd de beste zet, met in de opening een klein beetje afwisseling; onder nul let hij soms even niet op */
-const koStyle = (skill, fullmove, only) => skill < 0 ? { spread: 181, blunder: .4, nap: only ? 0 : -skill / 20 } : skill >= 20 ? { spread: fullmove <= 5 && !only ? 12 : 0, blunder: 0 } : { spread: Math.round(175 * Math.pow(1 - skill / 20, 1.5)) + 6, blunder: .4 * Math.pow(1 - skill / 20, 2) };
+const koStyle = (skill, fullmove, only) => skill < 0 ? { spread: 181, blunder: .4, nap: only ? 0 : -skill / 20 } : skill >= 20 ? { spread: fullmove <= 5 && !only ? 12 : 0, blunder: 0 } : { spread: Math.round(175 * Math.pow(1 - skill / 20, 1.5)) + 6, blunder: .4 * Math.pow(1 - skill / 20, 2), kk: 1 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { ...KO, koStyle };
 else {
