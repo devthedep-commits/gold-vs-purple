@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { chrome, sl } fr
 const F = new URL('../../public/fonts/', import.meta.url), b64 = f => fs.readFileSync(new URL(f, F)).toString('base64');
 const CSS = `@font-face{font-family:P;src:url(data:font/woff2;base64,${b64('press-start-2p.woff2')})}@font-face{font-family:R;src:url(data:font/woff2;base64,${b64('russo-one.woff2')})}
 *{box-sizing:border-box;margin:0}html,body{background:transparent;color:#fff;font-family:R;-webkit-font-smoothing:antialiased;width:1920px;height:1080px;overflow:hidden}
-.k{font:400 17px/1 P;color:#c9b6ff;letter-spacing:1px}.k b{color:#ffc42e;font-weight:400}
+.k{font:400 17px/1 P;color:#c9b6ff;letter-spacing:1px;white-space:nowrap}.k b{color:#ffc42e;font-weight:400}
 h1{font:italic 400 84px/.98 R;text-transform:uppercase;background:linear-gradient(#fff 12%,#ffe066 46%,#ff8a1a 88%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #14040c) drop-shadow(5px 0 0 #14040c);padding:.06em .16em .06em 0;margin-left:-4px}
 h2{font:italic 400 58px/1.02 R;text-transform:uppercase;background:linear-gradient(#fff 12%,#ffe066 46%,#ff8a1a 88%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #14040c) drop-shadow(4px 0 0 #14040c);padding:.06em .16em .06em 0}
 p{font:400 33px/1.32 R;color:#fff}p+p{margin-top:20px}p s{text-decoration:none;color:#ffc42e}p em{font-style:normal;color:#b48cff}
