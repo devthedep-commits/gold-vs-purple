@@ -55,6 +55,21 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
   Meteor en swap veranderen de stelling: `evCommit` laadt de stelling opnieuw en plakt de oude zetten voor `history()`/`pgn()`;
   terugnemen over zo'n moment heen kan niet. Overlays: `#evL` (scherm) en `#evB` (in `#board`, wordt na elke `render()` teruggezet).
 
+## Nieuw op branch `next` (januari 2027, nog niet live)
+- **K.O. RUSH** (`public/rush.js`, stellingen in `public/rush-data.js`): mat in 1 of 2 is een klap. `Ring` = de vechters, `Board` = het bord,
+  `Fight` = de regels. `RUSH_INIT(X)` krijgt alles uit index.html en geeft `RSH` terug. De eerste klap is het eerste wat een nieuwe speler ziet (`FRESH`).
+  Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. Uitdaging met schim: link `?r=...`.
+- **FACE OFF** (`public/duo.js`, laadt pas als iemand op 2 PLAYERS tikt): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
+  Elke speler heeft een eigen assenstelsel; speler 2 is hetzelfde plaatje 180 graden gedraaid. Op zijn kant draait alles een kwartslag mee.
+- **Vechters bij het gewone bord:** `RSH.corner` op canvas `#duo`. De schade is de waarde van het geslagen stuk. `hudSpot()` bepaalt de plek.
+- **MOVE LIST:** 18 matpatronen (`MVS`, `special()`), opgeslagen in `ST.rush.mv`. Telt ook in gewone partijen (`MT5`).
+- **Niveaus:** `LV` en per torenbaas `TWB[i].e`. Nagerekend met `node tools/rush/niveau.cjs beginner 14 1 -13 2 -` (leek, beginner, hobby, club).
+  Streef: beginner wint niveau 1, hobby niveau 2, club niveau 3. Onder 0 doet de computer af en toe een rustige verkeerde zet (`nap`).
+- **CONTINUE:** na verlies blijft de schade (`DG`): hij mist het duurste stuk dat je sloeg. Maximaal 4. Score telt dan als een niveau lager.
+- **LAST HIT:** `finMo()` meldt mat in 1 op niveau 1 en 2 en op toren 1 tot 6. **Pat:** `stWarn()` waarschuwt als je op winst staat.
+- **Eerste menu:** zolang iemand geen partij speelde staan alleen de vier spellen er (`#mnu.few`).
+- **Nog te doen bij live zetten:** de statistiek kent `kind` rush niet (zie `db/stats.sql`), `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
+
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
    `o.att.t` in `playCS` (zelfde tijdlijn `T`, zelfde bouwstenen):
