@@ -1195,6 +1195,7 @@ body.twr .ctl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr)}
  <div class="sh"><span>STICKER BOOK</span><b id="stkN">0/60</b></div><div class="bar"><i id="stkB"></i></div><div class="tiers" id="stkTi"></div>
  <div class="body"><div class="grid" id="stkG"></div><div class="det" id="stkD"></div></div></div><i class="aGl"></i></div></div>
 <script src="vendor/chess-0.10.3.min.js"></script>
+<script src="rush.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -5047,6 +5048,9 @@ async function open(){await rdy;done=Math.min(8,ST.twr||0);coins=ST.coins||0;sho
 const por=i=>`<svg class="kk" viewBox="0 0 96 100"><image href="${bossSpr(i).toDataURL()}" width="96" height="100" transform="translate(96 0) scale(-1 1)"/></svg>`;
 let KG0=null,okd=false;/* baaskleuren die te veel op een stukkenkleur lijken */const LKX=[[2],[3],[7],[1,6],[3],[4,5],[],[]];rdy.then(()=>{okd=true;if(mnK==='twr'&&document.querySelector('#mnu').classList.contains('on'))mnSel('twr',true)});
 return{tint,reskin:()=>skin(skN),king(m,u){H.style.setProperty('--kg',`url(${u})`);if(IMG.kg&&!KG0)KG0=IMG.kg;if(KG0)IMG.kg=m||KG0},ok:()=>okd,arena,por,open,back(){const b=R0.querySelector('.sc.on #fN,.sc.on #fB,.sc.on [data-go]');if(b)b.click()},result,skin,face,spr:bossSpr,rdy,done:()=>Math.min(8,ST.twr||0),fight,test(){ST.twr=7;save();open()}}})();
+/* ---------- K.O. RUSH (rush.js): gereedschap meegeven ---------- */
+const rsLogo=new Image();rsLogo.src='logo.png';
+const RSH=RUSH_INIT({Chess,TWR,TWB,ST,save,xKing,pimg,tone,noise,SFX,sayFile,safeIn,musPlay,musSting,A,col:()=>'w',bs:()=>BS?BS.i:-1,logo:()=>rsLogo,menu:()=>{showMenu();mnSel('rush',true)}});
 lkWear();
 g=new Chess();render();fxSize();requestAnimationFrame(loop);showTitle();setTimeout(warmBG,1500);
 }
