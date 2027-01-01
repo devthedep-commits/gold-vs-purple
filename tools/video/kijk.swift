@@ -1,0 +1,14 @@
+// Haalt beelden uit een video en meet hem na. kijk VIDEO.mp4 UITMAP elke_n_seconden  (of: kijk VIDEO.mp4 UITMAP t1 t2 t3 …)
+import AVFoundation
+import AppKit
+let a = CommandLine.arguments, url = URL(fileURLWithPath: a[1]), map = a[2], A = AVURLAsset(url: url)
+try? FileManager.default.createDirectory(atPath: map, withIntermediateDirectories: true)
+let v = A.tracks(withMediaType: .video).first!, s = A.tracks(withMediaType: .audio).first, dur = CMTimeGetSeconds(A.duration)
+var n = 0; let r = try! AVAssetReader(asset: A), o = AVAssetReaderTrackOutput(track: v, outputSettings: nil); r.add(o); r.startReading(); var pts: [Double] = []; while let b = o.copyNextSampleBuffer() { if CMSampleBufferGetNumSamples(b) > 0 { n += 1; pts.append(CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(b))) } }
+pts.sort(); var gat = 0.0; if pts.count > 1 { for i in 1..<pts.count { gat = max(gat, pts[i] - pts[i - 1]) } }
+var piek = 0, vol = 0.0, tel = 0, stil = 0.0, stilMax = 0.0; if let s = s { let q = try! AVAssetReader(asset: A), t = AVAssetReaderTrackOutput(track: s, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false]); q.add(t); q.startReading()
+  while let b = t.copyNextSampleBuffer(), let d = CMSampleBufferGetDataBuffer(b) { let l = CMBlockBufferGetDataLength(d); var D = Data(count: l); D.withUnsafeMutableBytes { _ = CMBlockBufferCopyDataBytes(d, atOffset: 0, dataLength: l, destination: $0.baseAddress!) }; D.withUnsafeBytes { let p = $0.bindMemory(to: Int16.self); var m = 0; for x in p { let y = abs(Int(x)); m = max(m, y); vol += Double(y) * Double(y); tel += 1; if y >= 32767 { piek += 1 } }; if m < 60 { stil += Double(p.count) / 88200 } else { stilMax = max(stilMax, stil); stil = 0 } } }; stilMax = max(stilMax, stil) }
+print(String(format: "%.0fx%.0f, %.2f s, %d beelden (%.2f per seconde, grootste gat %.1f ms), geluid: gemiddeld %.0f, %d afgekapt, langste stilte %.1f s, %.1f MB", v.naturalSize.width, v.naturalSize.height, dur, n, Double(n) / dur, gat * 1000, tel > 0 ? (vol / Double(tel)).squareRoot() : 0, piek, stilMax, Double((try! FileManager.default.attributesOfItem(atPath: a[1])[.size] as! Int)) / 1e6))
+var T = a.dropFirst(3).compactMap { Double($0) }; if T.count == 1 { let e = T[0]; T = Array(stride(from: e / 2, to: dur, by: e)) }
+let g = AVAssetImageGenerator(asset: A); g.requestedTimeToleranceBefore = .zero; g.requestedTimeToleranceAfter = .zero
+for t in T { if let c = try? g.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) { let b = NSBitmapImageRep(cgImage: c); try! b.representation(using: .jpeg, properties: [.compressionFactor: 0.86])!.write(to: URL(fileURLWithPath: String(format: "%@/%06.2f.jpg", map, t))) } }
