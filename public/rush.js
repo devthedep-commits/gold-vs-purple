@@ -116,6 +116,7 @@ class Ring {
   else if (him.s === 'ko') { const a = Q(u, 0, .62), W = this.w; x = mix(hx, this.x + W * .93, a); y = F - B * 30 - Math.sin(a * Math.PI * .62) * (F * .62) + B * 30 * (1 - a); rot = a * 11; z = 1 - a * .93; ps = 2; if (a >= 1) { al = 0; if (!him.tw) { him.tw = 1; this.fx.push({ k: 'twk', x, y: y - B * 2, t, d: .5 }); tone(1568, .3, 'sine', .08); tone(2349, .5, 'sine', .07, null, .08) } } }
   else if (him.s === 'win') { const a = Math.abs(Math.sin(t * 7)); y -= a * B * 7; ps = 1; sy = 1 + a * .04 } else if (him.s === 'off') al = 0;
   else { /* hij haalt uit: steeds wilder naarmate de tijd opraakt */const w = this.wind; if (w > 0) { const q = w * w; x += calm() ? 0 : rr(-1, 1) * q * B * 1.5; sy = 1 + Math.sin(t * (8 + w * 22)) * .02 * (1 + w * 2); ps = w > .55 ? 1 : 0 } else sy = 1 + Math.sin(t * 3.2) * .012 }
+  if (this.dz && him.s === 'idle') { const q = Math.sin(t * 2.6); x += q * B * 5; rot = q * .11; sy = .97 + Math.sin(t * 5.2) * .02; ps = 2 }
   const shd = (X0, y0, r) => { c.fillStyle = 'rgba(4,0,14,.5)'; c.beginPath(); c.ellipse(X0, F + 2, Math.max(2, r * cl(1 - (F - y0) / (F * .7), .2, 1)), Math.max(1, r * .16), 0, 0, 7); c.fill() };
   if (al) shd(x, y, B * 32);
   /* jij */
@@ -128,12 +129,15 @@ class Ring {
   else if (me.s === 'win') { f = 7; py -= Math.abs(Math.sin(t * 6.5)) * K * 5 }
   else { f = this.me.low ? 1 : 0; py += Math.sin(t * 4.4 + 1) * .9; px += Math.sin(t * 2.2) * K * .5 }
   shd(px, py, K * 20);
-  const boss = () => { if (!al) return; c.save(); c.translate(Math.round(x), Math.round(y)); if (him.s === 'ko') { c.translate(0, -B * 30 * z); c.rotate(rot); c.translate(0, B * 37 * z) } else c.rotate(rot); c.scale(sx * z, sy * z); const im = wh ? white(this.b, ps) : (this.sp || TWR.spr)(this.b, ps, him.s === 'idle' && Math.sin(t * 3.2) > 0 ? 1 : 0); if (this.wind > .6 && him.s === 'idle' && !calm()) { c.globalAlpha = (this.wind - .6) * 1.1 * (.6 + .4 * Math.sin(t * 30)); c.drawImage(white(this.b, ps), -B * 37.5, -B * 76.5, B * 75, B * 78); c.globalAlpha = 1 } c.drawImage(im, -B * 36, -B * 75, B * 72, B * 75); c.restore() };
+  const boss = () => { if (!al) return; c.save(); c.translate(Math.round(x), Math.round(y)); if (him.s === 'ko') { c.translate(0, -B * 30 * z); c.rotate(rot); c.translate(0, B * 37 * z) } else c.rotate(rot); c.scale(sx * z, sy * z); const im = wh ? white(this.b, ps) : (this.sp || TWR.spr)(this.b, ps, him.s === 'idle' && Math.sin(t * 3.2) > 0 ? 1 : 0); if (this.wind > .6 && him.s === 'idle' && !calm()) { c.globalAlpha = (this.wind - .6) * 1.1 * (.6 + .4 * Math.sin(t * 30)); c.drawImage(white(this.b, ps), -B * 37.5, -B * 76.5, B * 75, B * 78); c.globalAlpha = 1 } c.drawImage(im, -B * 36, -B * 75, B * 72, B * 75); if (this.hurt) this.tape(c); c.restore() };
   const king = () => { if (tr && !calm()) for (let i = 3; i > 0; i--)xKing(c, this.col || X.col(), f, px - i * K * 7, py, K, { a: .14 * (4 - i) }); xKing(c, this.col || X.col(), f, px, py, K, o) };
   if (him.s === 'strike') { king(); boss() } else { boss(); king() }
+  if (this.dz && al && him.s === 'idle') this.dizzy(c, x - B * 6, y - B * 74, B * 15, t);
   if (me.s === 'dead' && v > .7) this.dizzy(c, px - K * 38, py - K * 17, K * 9, t); if (him.s === 'idle' && this.wind > .78 && (t * 9 | 0) % 2) T(c, '!', hx - B * 2, F - B * 88, B * 15, '#ff3a5a', 'center', 1);
   this.over(c)
  }
+ /* pleisters: zoveel stukken mist hij nog van het vorige potje */
+ tape(c) { const B = this.B; for (const [i, X0, Y, r] of [[1, -13, -57, -.5], [2, 9, -33, .6], [3, 4, -62, .35], [4, -17, -24, -.3]]) { if (this.hurt < i) break; c.save(); c.translate(X0 * B, Y * B); c.rotate(r); const w = B * 13, h = B * 5; c.fillStyle = '#05020a'; c.fillRect(-w / 2 - B, -h / 2 - B, w + 2 * B, h + 2 * B); c.fillStyle = '#f0c08a'; c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = '#fff0d8'; c.fillRect(-B * 2.5, -h / 2, B * 5, h); c.fillStyle = '#b8783a'; for (const q of [-4.6, 4]) { c.fillRect(q * B, -B * 1.2, B, B); c.fillRect(q * B, B * .6, B, B) } c.restore() } }
  dizzy(c, x, y, r, t) { for (let i = 0; i < 4; i++) { const a = t * 5 + i * 1.57, X0 = x + Math.cos(a) * r, Y = y + Math.sin(a) * r * .35, s = this.K * 1.3; c.fillStyle = '#ffe066'; c.fillRect(X0 - s, Y - s / 3, s * 2, s * .7); c.fillRect(X0 - s / 3, Y - s, s * .7, s * 2) } }
  over(c) {
   const t = this.t, { K, B } = this;
@@ -396,7 +400,7 @@ function corner(cv, o) {
  const dots = now => { const B = k.B, s = Math.max(3, B * 2.6) | 0, x = Math.round(k.hx - B * 34), y = Math.round(Math.max(8, k.fl_ - B * 70)); c.fillStyle = '#05020a'; c.fillRect(x - s * 2, y - s * 2, s * 11, s * 5); c.fillStyle = '#fff'; c.fillRect(x - s * 2 + 2, y - s * 2 + 2, s * 11 - 4, s * 5 - 4); for (let i = 0; i < 3; i++) { const up = (now / 160 | 0) % 4 === i ? s * .5 : 0; c.fillStyle = '#1a0b3d'; c.fillRect(x + i * s * 2.5, y - up, s * 1.5, s * 1.5) } };
  const api = {
   k, fit, get chain() { return chain },
-  reset(b, col) { tid.forEach(clearTimeout); tid = []; th = 0; chain = 0; n = 0; rest = 0; k.b = b; k.col = col; k.sp = b === 7 && col === 'b' ? gilt : null; k.P = []; k.fx = []; k.reset(); k.me.s = 'off2'; TWR.rdy.then(() => { fit(); q(() => { k.set('me', 'in'); k.set('him', 'in') }) }); if (!run) { run = true; lt = performance.now(); requestAnimationFrame(loop) } },
+  reset(b, col, hurt) { k.dz = 0; k.hurt = hurt || 0; tid.forEach(clearTimeout); tid = []; th = 0; chain = 0; n = 0; rest = 0; k.b = b; k.col = col; k.sp = b === 7 && col === 'b' ? gilt : null; k.P = []; k.fx = []; k.reset(); k.me.s = 'off2'; TWR.rdy.then(() => { fit(); q(() => { k.set('me', 'in'); k.set('him', 'in') }); later(1250, () => { if (k.me.s === 'in') k.set('me', 'idle'); if (k.him.s === 'in') k.set('him', 'idle') }) }); if (!run) { run = true; lt = performance.now(); requestAnimationFrame(loop) } },
   /* d = wanneer de klap valt (ms) */
   move(m, mine, d, more = {}) { rest = 0; th = 0; const v = m.captured ? DMG[m.captured] || 1 : 0, chk = more.chk, w = Math.max(0, d - 85); if (mine) { chain = v || chk ? chain + 1 : 0 } if (more.mate) return;
    if (mine && (v || chk)) later(w, () => { const kd = v >= 9 ? 3 : v >= 5 ? 2 : v ? 1 : 0, cn = chain; k.hit(kd, ++n, () => { if (v) say('-' + v, 1, '#ff5a74', v > 4 ? 1.35 : 1); if (more.back) big('COUNTER!', ['#fff', '#7ff5e2', '#12a890']); else if (cn > 1) big('COMBO x' + cn, ['#fff', '#ffe066', '#ff8a00']) }) });
@@ -404,7 +408,8 @@ function corner(cv, o) {
    else if (mine && m.promotion) later(d, () => { k.set('me', 'win'); later(800, () => k.me.s === 'win' && k.set('me', 'idle')) }) },
   hp(a, b) { k.me.low = a < .25; k.wind = b < .25 ? .5 : 0 },
   think(on) { th = on ? performance.now() : 0 },
-  over(r) { tid.forEach(clearTimeout); tid = []; th = 0; k.wind = 0; q(() => { if (r === 'win') { k.set('him', 'off'); k.set('me', 'win') } else if (r === 'lose') { k.set('me', 'dead'); k.set('him', 'win') } }) } };
+  daze(on) { if (!!k.dz === !!on) return; k.dz = on ? 1 : 0; if (on && k.him.s === 'in') k.set('him', 'idle'); if (on) q(() => big('LAST HIT!', ['#fff', '#ff8a9a', '#ff1a3a'])) },
+  over(r) { tid.forEach(clearTimeout); tid = []; th = 0; k.wind = 0; k.dz = 0; q(() => { if (r === 'win') { k.set('him', 'off'); k.set('me', 'win') } else if (r === 'lose') { k.set('me', 'dead'); k.set('him', 'win') } }) } };
  return api }
 /* de zet die je miste, steeds opnieuw */
 function film(N, cv, m) { const b = new Board(), c = cv.getContext('2d'); b.size(12, 12, 240, 1, N.F.st); let k = 0, t = 0, lt = performance.now(), w = .9; b.put(m.f); b.hint = { a: m.s[0].slice(0, 2), b: m.s[0].slice(2, 4) }; (function f(now) { if (N.dead || !cv.isConnected) return; N.ms = requestAnimationFrame(f); const d = Math.min(.05, (now - lt) / 1000); lt = now; t += d; b.tick(d); if (t > w) { t = 0; if (k >= m.s.length) { k = 0; b.put(m.f); b.hint = { a: m.s[0].slice(0, 2), b: m.s[0].slice(2, 4) }; w = 1 } else { const q = m.s[k]; b.move(q.slice(0, 2), q.slice(2, 4), .2, () => b.thump(q.slice(2, 4), k % 2 ? .6 : .2), { soft: k % 2, pr: q[4] }); k++; w = k >= m.s.length ? 1.9 : .6 } } c.clearRect(0, 0, 264, 264); b.draw(c, { col: TWB[N.F.st].c }) })(lt) }
