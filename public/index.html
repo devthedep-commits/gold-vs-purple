@@ -2094,7 +2094,8 @@ function playCut(steps,done){if(cutOn)return;cutOn=true;bzOff();const C=$('#cut'
  setTimeout(next,380)}
 const TAUNT=['This board is too small for two kings.','A thousand games. Not one lost.','My fists are heavy. My moves are heavier.','Round {n}. The crown stays here.','Your king already shakes.','I have studied every opening. Twice.'];
 const REPLY=['Nice crown. Shame about the openings.','I brought snacks and a plan.','Big crown. Small ideas.','Watch the queen. Watch it closely.','K.O.? Good name. Also the result.'];
-let introN=0;function cutIntro(done){if(introN++%2)return done&&done();const n=ST.games+1;playCut([{card:'A CHALLENGER APPEARS',sub:'KING K.O. · LV '+ST.lv,duel:1,ms:2100},{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}],done)}
+/* de eerste drie potjes, een nieuw niveau en elk vijfde potje krijgen het hele praatje; anders alleen de kaart, en om en om niets */
+let introN=0;function cutIntro(done){const n=ST.games+1,k=introN++,full=n<4||ST.ilv!==ST.lv||n%5===0;if(!full&&k%2)return done&&done();if(ST.ilv!==ST.lv){ST.ilv=ST.lv;save()}const C={card:'A CHALLENGER APPEARS',sub:'KING K.O. · LV '+ST.lv,duel:1,ms:full?2100:1300};playCut(full?[C,{who:'bot',text:rnd(TAUNT).replace('{n}',n)},{who:'me',text:rnd(REPLY)}]:[C],done)}
 function cutLater(fn){ruMark();const E=EVS;const p=pendCut=(async()=>{await sleep(MOVE_MS+150);await stIdle(9000);if(over||EVS!==E)return;await sleep(150);fn();await stWait(()=>cutOn,30000)})().finally(()=>{if(pendCut===p)pendCut=null})}
 
 /* ---------- AANVALSSCENES: zijaanzicht in vechtspelstijl (aanval per stuk, canvasbord 26), max 3 per partij ---------- */
