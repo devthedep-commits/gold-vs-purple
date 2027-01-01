@@ -4,6 +4,7 @@ export const sl = ms => new Promise(r => setTimeout(r, ms));
 export async function chrome() {
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-qa-'));
   const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--hide-scrollbars', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
+  /* ook bij een tijdslimiet of afbreken de browser netjes meenemen */for (const q of ['SIGALRM', 'SIGTERM', 'SIGINT', 'SIGHUP']) process.once(q, () => process.exit(1));
   process.on('exit', () => { ch.kill('SIGKILL'); try { fs.rmSync(prof, { recursive: true, force: true }) } catch {} });
   let v; for (let i = 0; i < 100 && !v; i++) try { v = await (await fetch(`http://127.0.0.1:${fs.readFileSync(prof + '/DevToolsActivePort', 'utf8').split('\n')[0]}/json/version`)).json() } catch { await sl(150) }
   const ws = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j });
