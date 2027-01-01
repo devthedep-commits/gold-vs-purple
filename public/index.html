@@ -4715,7 +4715,8 @@ function cutArt(k){const o=pc,e=pc==='w'?'b':'w',P=(c,t,x,cl='',d=0,s=64)=>`<img
  time:()=>'<b class="dg">0:30</b>',long:()=>P(o,'k',28,'aZ',0,76)+P(e,'k',72,'aZ r',300,76)+'<b class="zz">Z z Z</b>'+fl,s0:()=>row(e,'p',7,'aH',70)+fl,s1:()=>P(o,'n',50,'aB',0,104)+'<i class="fi"></i><i class="fi b"></i>'+fl,s2:()=>P(o,'r',62,'aS',0,72)+`<em>${BSI.rope}</em>`+P(e,'n',30,'aH',0,78)+fl,
  s3:()=>P(e,'p',62,'aP',620)+P(e,'r',50,'aT',0,76)+fl,s4:()=>`<em class="bo">${BSI.anti}</em>`+fl,s5:()=>'<b class="dg">-15</b>',s6:()=>ray+P(e,'p',50,'aO')+P(e,'q',50,'aI',650,88)+fl,s7:()=>P(e,'k',50,'aU',250,92)+fl}[k]()}
 function cutGo(k,done){ruMark();const c=CUTS[k],i=cutI(),b=cutBoss(),L=c[5],bot={who:'bot',text:L.length>1?L[i??7]:L[0],ms:2100},me={who:'me',text:rnd(c[4]).replace(/{x}/g,CUTX[i??7])};fired.cN=(fired.cN||0)+1;fired.cAt=myN();fired['c_'+k]=1;
- playCut([{card:c[0],sub:c[1],red:c[2],art:k,ms:2000},...(c[3]==='me'?[me,bot]:[bot,me])],done)}
+ /* twee keer het hele gesprek (per baas, want die zegt iets anders); wie het kent krijgt alleen de kaart */
+ const V=ST.cv||(ST.cv={}),id=k+(i??7),n=V[id]=(V[id]||0)+1,C={card:c[0],sub:c[1],red:c[2],art:k,ms:n<3?2000:1300};save();playCut(n<3?[C,...(c[3]==='me'?[me,bot]:[bot,me])]:[C],done)}
 function cutDown(){cutGo('down')}function cutQueen(){cutGo('queen')}
 const myN=()=>hist.filter(x=>x.color===pc).length;
 /* hooguit twee per potje, met minstens tien zetten rust ertussen, en elke scene maar een keer. De trucs van de bazen (s0-s7) mogen vaker, die leggen iets uit */
