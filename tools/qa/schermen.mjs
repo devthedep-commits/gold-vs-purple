@@ -18,7 +18,7 @@ const S = [
   ['23-spel-midden', `$('#setX').click();sel=null;g.load('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 6');render();hud();0`, 500],
 ];
 await Promise.all(SZ.map(async z => {
-  const [w, h] = z.split('x').map(Number), t = await C.tab(BASE, { w, h, z: w > 900 ? 1 : 2, touch: w < 900, wait: 2600 });
+  const [w, h] = z.split('x').map(Number), t = await C.tab(BASE, { known: true, w, h, z: w > 900 ? 1 : 2, touch: w < 900, wait: 2600 });
   for (const [n, js, ms] of S) { try { if (js) await t.X(js); await sl(ms); await t.shot(`${OUT}/${z}/${n}.jpg`) } catch (e) { console.log(z, n, String(e).slice(0, 160)) } }
   console.log(z, 'klaar, fouten:', t.errs);
 }));

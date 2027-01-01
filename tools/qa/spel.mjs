@@ -1,6 +1,6 @@
 // Real input: tap, drag, keyboard, undo, settings (clock stops), quit and continue. node spel.mjs BASE WxH
 import { chrome, sl } from './chrome.mjs';
-const [, , B, S = '390x844'] = process.argv, [w, h] = S.split('x').map(Number), C = await chrome(), t = await C.tab(B, { w, h, z: 1, touch: false, wait: 2200 });
+const [, , B, S = '390x844'] = process.argv, [w, h] = S.split('x').map(Number), C = await chrome(), t = await C.tab(B, { known: true, w, h, z: 1, touch: false, wait: 2200 });
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log((v ? 'ok   ' : 'FOUT ') + n, v ? '' : x) };
 await t.key('Enter'); await sl(700); await t.key('Enter'); await sl(1300); ok('titelscherm start met Enter', await t.X(`!$('#tit')&&$('#mnu').classList.contains('on')`));
 await t.X(`Object.assign(ST,{sound:false,music:false,voice:false,wb:1,games:12,ini:'DEV',named:true,lv:1,tm:5,mode:'normal',col:'w'});save();$('#mnu').classList.remove('on');newGame();0`); await sl(2500);

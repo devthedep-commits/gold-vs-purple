@@ -11,7 +11,7 @@ export async function chrome() {
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const p = P.get(m.id); P.delete(m.id); m.error ? p[1](new Error(JSON.stringify(m.error))) : p[0](m.result) } else H.get(m.sessionId)?.(m) };
   const send = (method, params = {}, sessionId) => new Promise((a, b) => { const i = ++id; P.set(i, [a, b]); ws.send(JSON.stringify({ id: i, method, params, sessionId })) });
   return {
-    async tab(url, { w = 390, h = 844, z = 2, touch = true, reduce = false, wait = 1800, pre } = {}) {
+    async tab(url, { w = 390, h = 844, z = 2, touch = true, reduce = false, wait = 1800, pre, known = false } = {}) {
       const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId: S } = await send('Target.attachToTarget', { targetId, flatten: true });
       const errs = [], T = {}; H.set(S, m => {
         if (m.method === 'Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
@@ -24,6 +24,8 @@ export async function chrome() {
       await size(w, h, z); if (touch) await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       if (reduce) await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       if (pre) await c('Page.addScriptToEvaluateOnNewDocument', { source: pre });
+      /* known: iemand die de eerste klap al gehad heeft, anders begint het spel met die ene zet */
+      if (known) await c('Page.addScriptToEvaluateOnNewDocument', { source: `try{const k='goud-vs-paars-v1';if(!localStorage.getItem(k))localStorage.setItem(k,'{"rush1":1}')}catch(e){}` });
       await c('Page.navigate', { url }); await sl(wait);
       const ev = async x => { const r = await c('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value };
       const X = s => ev(`__x.x(${JSON.stringify(s)})`);
