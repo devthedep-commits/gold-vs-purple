@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       let s = O.tick(r), nw = null, err = null
       if (!s && b.a === 'move') {
         if (!Number.isInteger(b.ply) || b.ply < 0 || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(b.uci)) return bad()
-        const m = O.move(r, who, b.ply, b.uci, Number(b.th) || 0); s = m.s; err = m.err
+        const m = O.move(r, who, b.ply, b.uci, Number(b.th) || 0, Number.isInteger(b.en) ? b.en : undefined); s = m.s; err = m.err
       } else if (!s && b.a === 'act') { const m = O.act(r, who, b.x, crypto.randomUUID()); s = m.s; nw = m.nw }
       if (!s) return send(res, 200, { ...O.view(r, who), ...(err ? { err } : {}) })
       const again = (b.a === 'move' || b.a === 'act') && O.tick(r)            // de tik ging voor: daarna alsnog de vraag zelf

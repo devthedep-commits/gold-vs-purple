@@ -5,14 +5,14 @@ const PORT = +process.argv[2] || 4311, ROOT = path.resolve(process.argv[3] || ne
 const MT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.css': 'text/css' };
 const N = 'ZAP MIA LEO KAT REX IVY SAM NOA TIM EVA'.split(' '), row = (n, i) => ({ id: 'q' + i, name: n, score: 34116 - i * 2873, level: 4 - (i % 4), result: 'win', color: i % 2 ? 'b' : 'w', clock: i % 3 ? 0 : 5, created_at: new Date().toISOString() });
 const L = N.map(row);
-let PG = null, OAPI = null; if (process.env.ONLINE) { PG = await (await import('./pg/db.mjs')).pg(); OAPI = (await import('node:module')).createRequire(import.meta.url)('../../api/online.js') }
-let drop = 0; /* /api/_test?drop=1: de lijn is weg; ?down=1: de database is weg; ?slow=800: trage lijn */
+let PG = null, OAPI = null, CH = null; if (process.env.ONLINE) { PG = await (await import('./pg/db.mjs')).pg(); OAPI = (await import('node:module')).createRequire(import.meta.url)('../../api/online.js'); CH = (await import('node:module')).createRequire(import.meta.url)('../../lib/chaos.js') }
+let drop = 0; /* /api/_test?drop=1: de lijn is weg; ?down=1: de database is weg; ?slow=800: trage lijn; ?ev=train: dit event komt na de volgende zet */
 http.createServer(async (q, s) => {
   const u = new URL(q.url, 'http://x');
   if (u.pathname.startsWith('/api/')) {
     const k = u.pathname.slice(5), j = (c, o) => { s.writeHead(c, { 'content-type': 'application/json' }); s.end(JSON.stringify(o)) };
     if (process.env.OFFLINE) return j(503, {});
-    if (k === '_test' && PG) { const q2 = u.searchParams; if (q2.has('drop')) drop = +q2.get('drop'); if (q2.has('down')) PG.down = +q2.get('down'); if (q2.has('slow')) PG.slow = +q2.get('slow'); return j(200, q2.has('sql') ? (await PG.db.query(q2.get('sql'))).rows : { drop, down: PG.down, slow: PG.slow, n: PG.n }) }
+    if (k === '_test' && PG) { const q2 = u.searchParams; if (q2.has('drop')) drop = +q2.get('drop'); if (q2.has('down')) PG.down = +q2.get('down'); if (q2.has('slow')) PG.slow = +q2.get('slow'); if (q2.has('ev')) CH.T.next = q2.get('ev') || null; return j(200, q2.has('sql') ? (await PG.db.query(q2.get('sql'))).rows : { drop, down: PG.down, slow: PG.slow, n: PG.n }) }
     if (k === 'online' && OAPI) { if (drop === 1 || drop > 1 && Math.random() * 100 < drop) return q.destroy(); return OAPI(q, s) }
     q.resume();
     /* SRV=traag: de beoordeling hapert zoals het live ook kan: soms vlot, soms negen tellen niets en dan een fout */
