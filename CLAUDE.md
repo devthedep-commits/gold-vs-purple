@@ -120,7 +120,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Regels:** klok loopt na de eerste zet van allebei, eerste zet binnen 40 seconden (anders telt de partij niet), 60 seconden weg is verloren, na een geweigerde remise tien zetten niet meer vragen, revanche wisselt van kleur. Geen punten voor de Hall of Fame; stand in `ST.onl`.
 - **Terugkomen:** `gvp-on` in localStorage. Verversen brengt je terug in je partij.
 - **Nooit doen alsof:** is er niemand, dan zegt het scherm dat het stil is. Geen nep-tegenstanders.
-- **Testen:** `node tools/qa/online-regels.mjs` (regels en database, een seconde) en `node tools/qa/online-spel.mjs [naam]` (twee echte browsers). Zelf proberen: `ONLINE=1 node tools/qa/server.mjs 4420` en open twee vensters. Eenmalig `npm install` in `tools/qa/pg`.
+- **Testen:** `node tools/qa/online-regels.mjs` (regels en database, een seconde) en `node tools/qa/online-spel.mjs [naam]` (twee echte browsers). Zelf proberen: `ONLINE=1 node tools/qa/server.mjs 4420` en open `http://127.0.0.1:4420/twee` (twee telefoons naast elkaar). Eenmalig `npm install` in `tools/qa/pg`.
 
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
