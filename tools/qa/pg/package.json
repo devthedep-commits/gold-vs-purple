@@ -1,0 +1,1 @@
+{ "name": "check-attack-testdb", "private": true, "description": "Lokale Postgres voor de online-tests. Eenmalig: npm install in deze map.", "dependencies": { "@electric-sql/pglite": "0.6.4" } }

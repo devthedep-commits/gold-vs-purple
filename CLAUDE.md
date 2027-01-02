@@ -112,6 +112,16 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - King K.O. moet altijd zetten: `koWacht`/`koRed` in `public/index.html` nemen zijn beurt over als er iets stukgaat, en een filmpje heeft een maximale tijd (`csMax`). Na elke wijziging aan zijn beurt, de motor of de filmpjes: `node tools/qa/vast.mjs` (maakt van alles kapot en kijkt of hij blijft zetten).
 - `db/rush.sql` is op 2 januari 2027 in Supabase gedraaid: /stats telt sindsdien ook eerste klap, K.O. Rush, gevecht van vandaag en Face Off. `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
 
+## ONLINE (gebouwd op 2 januari 2027, op branch `next`)
+- **Wat het is:** tegen een echt mens, op het gewone bord. Zoeken (5 minuten, +2 seconden per zet) of een vriend uitdagen met een link (`?o=CODE`, 3, 5 of 10 minuten).
+- **De server is de baas** over zetten, klok en uitslag: regels in `lib/online.js` (alleen rekenen), opslag in `api/online.js`, database in `db/online.sql` (tabel `gvp_online`, moet in Supabase gedraaid zijn voordat het live gaat; mag twee keer).
+- **In de game:** `public/online.js` (laadt pas bij ONLINE) en `ON` in `index.html`. `ON` is null bij elk ander spel. Haakjes staan in `playerMove`, `end`, `newGame`, `clkTick`, `svGame`, de knoppen en `BSN()`.
+- **Online staat alles uit wat het bord stilzet of inzoomt** (filmpjes, events, `dive`, hints, undo): de klok loopt bij de ander door. Alleen mat krijgt zijn filmpje. Maak je een nieuw effect dat het bord beweegt of `busy` zet, sluit het dan uit met `!ON`.
+- **Regels:** klok loopt na de eerste zet van allebei, eerste zet binnen 40 seconden (anders telt de partij niet), 60 seconden weg is verloren, na een geweigerde remise tien zetten niet meer vragen, revanche wisselt van kleur. Geen punten voor de Hall of Fame; stand in `ST.onl`.
+- **Terugkomen:** `gvp-on` in localStorage. Verversen brengt je terug in je partij.
+- **Nooit doen alsof:** is er niemand, dan zegt het scherm dat het stil is. Geen nep-tegenstanders.
+- **Testen:** `node tools/qa/online-regels.mjs` (regels en database, een seconde) en `node tools/qa/online-spel.mjs [naam]` (twee echte browsers). Zelf proberen: `ONLINE=1 node tools/qa/server.mjs 4420` en open twee vensters. Eenmalig `npm install` in `tools/qa/pg`.
+
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
    `o.att.t` in `playCS` (zelfde tijdlijn `T`, zelfde bouwstenen):

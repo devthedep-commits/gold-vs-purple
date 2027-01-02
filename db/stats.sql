@@ -13,7 +13,7 @@ create index if not exists gvp_visits_at on public.gvp_visits (at);
 create index if not exists gvp_visits_vid on public.gvp_visits (vid);
 create table if not exists public.gvp_plays (
   visit uuid not null references public.gvp_visits(id) on delete cascade, n int not null,
-  at timestamptz not null default now(), kind text not null check (kind in ('chaos','normal','tower','daily','first','rush','day','duo')),
+  at timestamptz not null default now(), kind text not null check (kind in ('chaos','normal','tower','daily','first','rush','day','duo','online')),
   lv int not null default 0, clock int not null default 0, result text check (result in ('win','lose','draw')), ended timestamptz,
   primary key (visit, n)
 );
@@ -45,7 +45,7 @@ begin
   update gvp_visits set seen = now(), secs = greatest(secs, least(sec, extract(epoch from now() - at)::int + 5))
     where id = i and at > now() - interval '1 day';
   if not found then return; end if;
-  if p->>'t' = 'p' and p->>'kind' in ('chaos','normal','tower','daily','first','rush','day','duo') and (p->>'n')::int between 1 and 300 then
+  if p->>'t' = 'p' and p->>'kind' in ('chaos','normal','tower','daily','first','rush','day','duo','online') and (p->>'n')::int between 1 and 300 then
     insert into gvp_plays(visit, n, kind, lv, clock)
     values (i, (p->>'n')::int, p->>'kind', least(greatest(coalesce((p->>'lv')::int,0),0),9), least(greatest(coalesce((p->>'clock')::int,0),0),60))
     on conflict do nothing;
