@@ -109,7 +109,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar. `tekst.mjs` maakt tekstplaten in de lettertypes van de game, `kijk.swift` haalt losse beelden uit een film om na te kijken.
 - **Oplevering (1 januari 2027):** video's, proefversie en overzicht staan in `oplevering/` (niet in git). Proefversie opnieuw bouwen: `node tools/preview/maak.mjs oplevering/preview`.
   Alle proefritten, wijzigingsscripts en losse opnames staan in `~/gold-vs-purple-oud/werkmap-2027-01-01` (zie LEESMIJ.md daar). De oude versie is tag `oud-2027-01-01`.
-- **Nog te doen bij live zetten:** `db/rush.sql` draaien in Supabase (alleen na een ja), anders telt /stats de nieuwe spellen niet mee; `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
+- `db/rush.sql` is op 2 januari 2027 in Supabase gedraaid: /stats telt sindsdien ook eerste klap, K.O. Rush, gevecht van vandaag en Face Off. `app/copy-web.js` neemt rush.js, rush-data.js en duo.js vanzelf mee.
 
 ## Open werk (in deze volgorde, overleg eerst)
 1. **Aanvallen per stuk** — ontwerp staat op canvasbord 26; nu speelt elke slag de bliksem. Kies de aanval op
