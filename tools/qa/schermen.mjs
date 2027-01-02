@@ -6,11 +6,11 @@ const hide = `for(const k of['mnu','vs','shp','chl','hof','stk','fbk','don','end
 const S = [
   ['01-titel', null, 0],
   ['02-menu-chaos', START + `;showMenu();0`, 700],
-  ['03-menu-normaal', `mnSel('normal');0`, 500], ['04-menu-toren', `mnSel('twr');0`, 600], ['05-menu-dag', `mnSel('mis');0`, 700], ['06-menu-shop', `mnSel('shop');0`, 600], ['07-menu-hof', `mnSel('hof');0`, 700], ['08-menu-stk', `mnSel('stk');0`, 600],
+  ['03-menu-normaal', `mnSel('normal');0`, 500], ['04-menu-toren', `mnSel('twr');0`, 600], ['05-menu-dag', `mnSel('mis');0`, 700], ['06-menu-gevecht', `mnSel('day');0`, 600], ['07-menu-online', `mnSel('online');0`, 600], ['08-menu-rush', `mnSel('rush');0`, 1500],
   ['10-vs', `showVS();0`, 1200],
   ['11-hof', hide + `;showMenu();hofOpen();0`, 900], ['12-stickers', hide + `;showMenu();ST.stk={};STK.slice(0,14).forEach(s=>ST.stk[s[0]]=1);stkOpen();0`, 700],
   ['13-shop', hide + `;showMenu();shOpen('ev');0`, 1200], ['14-shop-looks', `$('#shpT button[data-t=lk]').click();0`, 900], ['15-shop-missies', `$('#shpT button[data-t=ms]').click();0`, 700],
-  ['16-feedback', hide + `;showMenu();$('#mnFb').click();0`, 600], ['17-doneren', hide + `;showMenu();$('#mnX,#mnDo,.mnX button:nth-child(2)').click();0`, 600],
+  ['16-feedback', hide + `;showMenu();$('#mnFb').click();0`, 600], ['17-doneren', hide + `;showMenu();$('#mnDo').click();0`, 600],
   ['18-toren', hide + `;TWR.rdy.then(()=>TWR.open());0`, 1300], ['19-dagspel', `document.querySelector('#twr')?.classList.remove('on');for(const r of document.querySelectorAll('.on'))if(r.shadowRoot)r.classList.remove('on');` + hide + `;0`, 100],
   ['20-spel-begin', hide + `;ST.mode='normal';save();newGame();0`, 6500],
   ['21-spel-gekozen', `sel='e2';render();0`, 300],

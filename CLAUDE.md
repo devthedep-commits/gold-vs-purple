@@ -71,8 +71,8 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **THE TOWEL:** opgeven is een handdoek in de ring (`towel`).
 - **TODAY'S FIGHT** (`class Bout extends Fight` in `public/rush.js`): elke dag tien rondes, voor iedereen dezelfde stellingen (`dayD(n)`) en dezelfde baas
   (`dayB(n)`: maandag Pawn Boss, zondag King K.O.). Gevecht 1 = 1 januari 2027. Een poging per ronde; 8 of meer = K.O. Alleen de eerste keer per dag telt.
-  Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. Affiche in het menu: `poster()`, knop `#mnTd`. Link om te delen: `?d=...`.
-- **FACE OFF** (`public/duo.js`, laadt pas als iemand op FACE OFF tikt; de menuregel staat er alleen op een aanraakscherm): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
+  Record in `ST.rush.d`, half gevecht in `ST.rush.d.p`. In het menu onder DAILY, knop FIGHT. Link om te delen: `?d=...`.
+- **FACE OFF** (`public/duo.js`, laadt pas als iemand op FACE OFF tikt; de keuze staat er alleen op een aanraakscherm, onder VS PEOPLE): twee spelers, een telefoon, zelfde stelling, eerste mat slaat.
   Elke speler heeft een eigen assenstelsel; speler 2 is hetzelfde plaatje 180 graden gedraaid. Op zijn kant draait alles een kwartslag mee.
   Eerst naar 2 wint (`BO`), daarna hangt de riem om bij wie won (`D.belt`) en is er een volgende partij. Voorsprong voor een beginner: knop onderaan (+3 of +6 levens, `P.x`).
   De winnaar kan de uitslag versturen (`sendVs`); de link `?vs=1` opent FACE OFF meteen, ook voor wie de game niet kent.
@@ -105,7 +105,10 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
 - **LAST HIT:** `finMo()` meldt mat in 1 op niveau 1 en 2 en op toren 1 tot 6. **Pat:** `stWarn()` waarschuwt als je op winst staat.
 - **Geluid:** alles loopt via `OUT(c)` (begrenzer, dus nooit meer overstuurd). `capSnd()` maakt een slag zwaarder naarmate het stuk meer waard is.
 - **Korte aankondiging:** het volle praatje alleen in partij 1 tot 3, op een nieuw niveau en elke vijfde partij (`cutIntro`). Punten tellen sneller na drie partijen.
-- **Eerste menu:** zolang iemand geen partij speelde staan alleen de vier spellen er (`#mnu.few`).
+- **Hoofdmenu (2 januari 2027, keuze van de eigenaar: rustig):** vijf keuzes (`MNG`): K.O. RUSH, VS PEOPLE (ONLINE, FACE OFF), VS KING K.O. (NORMAL, CHAOS), THE TOWER, DAILY (FIGHT, GAME).
+  Een keuze met twee spellen krijgt twee knoppen in de balk onder het plaatje; `mnPick` bepaalt welke je eerst ziet. `mnSel(k)` en `ST.mnl` werken met de spelnaam (`online`, `chaos`, `day`, `mis`), `#mnL [data-k]` met de keuze (`ppl`, `kko`, `dly`).
+  PLAY is de enige gouden knop. Winkel, ranglijst, stickers en instellingen staan als pictogram in `.mnN`; overwinningen en reeks staan in de ranglijst onder MY SCORES. Na elke wijziging: `node tools/qa/menu.mjs`.
+- **Eerste menu:** zolang iemand niets speelde staan alleen de vier spellen en SETTINGS er (`#mnu.few`).
 - **Video:** `tools/video/neem.mjs` neemt op met een eigen klok (60 beelden per seconde), `monteer.swift` plakt alles aan elkaar. `tekst.mjs` maakt tekstplaten in de lettertypes van de game, `kijk.swift` haalt losse beelden uit een film om na te kijken.
 - **Oplevering (1 januari 2027):** video's, proefversie en overzicht staan in `oplevering/` (niet in git). Proefversie opnieuw bouwen: `node tools/preview/maak.mjs oplevering/preview`.
   Alle proefritten, wijzigingsscripts en losse opnames staan in `~/gold-vs-purple-oud/werkmap-2027-01-01` (zie LEESMIJ.md daar). De oude versie is tag `oud-2027-01-01`.
