@@ -55,7 +55,7 @@ De game praat met `/api/*` op dezelfde host (op een andere host valt hij terug o
   Meteor en swap veranderen de stelling: `evCommit` laadt de stelling opnieuw en plakt de oude zetten voor `history()`/`pgn()`;
   terugnemen over zo'n moment heen kan niet. Overlays: `#evL` (scherm) en `#evB` (in `#board`, wordt na elke `render()` teruggezet).
 
-## Nieuw op branch `next` (januari 2027, nog niet live)
+## De vernieuwing van januari 2027 (live sinds 2 januari 2027, gemaakt op branch `next`)
 - **K.O. RUSH** (`public/rush.js`, stellingen in `public/rush-data.js`): mat in 1 of 2 is een klap. `Ring` = de vechters, `Board` = het bord,
   `Fight` = de regels. `RUSH_INIT(X)` krijgt alles uit index.html en geeft `RSH` terug. De eerste klap is het eerste wat een nieuwe speler ziet (`FRESH`).
   Stellingen maken en narekenen: `tools/rush/zoek.mjs`, `kies.mjs`, `bouw.mjs`. `schoon.mjs` haalt stellingen weg waar een tweede zet ook mat zet. Uitdaging met schim: link `?r=...`.
