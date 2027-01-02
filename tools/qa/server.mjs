@@ -25,8 +25,10 @@ http.createServer(async (q, s) => {
     if (k === 'track') return j(200, {});
     return j(404, {});
   }
+  // /klaar?NAAM: een bekende speler met ONLINE al gekozen in het menu, dan door naar het spel
+  if (u.pathname === '/klaar') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(`<script>const k='goud-vs-paars-v1',o=JSON.parse(localStorage.getItem(k)||'{}');if(!o.onl)localStorage.setItem(k,JSON.stringify({...o,rush1:1,games:Math.max(9,o.games||0),named:true,ini:location.search.slice(1,4),mnl:'online'}));location.replace('/')</script>`) }
   // /twee: twee telefoons naast elkaar om zelf beide kanten te spelen. Twee adressen, zodat ze elk hun eigen opslag hebben
-  if (u.pathname === '/twee') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(`<!doctype html><title>CHECK ATTACK ONLINE</title><style>body{margin:0;height:100vh;display:flex;justify-content:center;align-items:center;gap:24px;background:#0b0216}iframe{border:4px solid #4a2492;height:min(96vh,844px);aspect-ratio:390/844;background:#000}</style><iframe src="http://127.0.0.1:${PORT}/" allow="autoplay;clipboard-write"></iframe><iframe src="http://localhost:${PORT}/" allow="autoplay;clipboard-write"></iframe>`) }
+  if (u.pathname === '/twee') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(`<!doctype html><title>CHECK ATTACK ONLINE</title><style>body{margin:0;height:100vh;display:flex;justify-content:center;align-items:center;gap:24px;background:#0b0216}iframe{border:4px solid #4a2492;height:min(96vh,844px);aspect-ratio:390/844;background:#000}</style><iframe src="http://127.0.0.1:${PORT}/klaar?ONE" allow="autoplay;clipboard-write"></iframe><iframe src="http://localhost:${PORT}/klaar?TWO" allow="autoplay;clipboard-write"></iframe>`) }
   let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!f.startsWith(ROOT)) return s.writeHead(403).end();
   if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, b) => {
