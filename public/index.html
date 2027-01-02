@@ -1709,14 +1709,16 @@ let hdL=2,wkL=-1;const hd4=()=>Math.max(0,Math.min(2,ST.h4??(ST.stk&&ST.stk['BOS
 const ON_HOST=/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost:0/.test(location.hostname);
 const API=ON_HOST?'':'https://checkattack.com';
 function initSF(){try{sf=new Worker('ko-engine.js');
-  sf.onmessage=e=>{const l=String(e.data);if(l==='uciok'){sfReady=true;sf.postMessage('isready')}
+  sf.onmessage=e=>{const l=String(e.data);if(l==='uciok'){sfReady=true;useFallback=false;sf.postMessage('isready')}
    const m=l.match(/score (cp|mate) (-?\d+)/);if(m)sfScore=m[1]==='cp'?+m[2]:(+m[2]>0?100000-+m[2]*100:-100000-+m[2]*100);
    if(l.startsWith('bestmove')&&sfSkip){sfSkip--;sfScore=0;return}if(l.startsWith('bestmove')&&sfCb){const mv=l.split(' ')[1];const cb=sfCb;sfCb=null;cb({uci:mv,score:sfScore})}};
-  sf.onerror=()=>{useFallback=true};sf.postMessage('uci');setTimeout(()=>{if(!sfReady)useFallback=true},9000)}catch(e){useFallback=true}}
+  sf.onerror=()=>{useFallback=true;sfReady=false;const o=sfCb;sfCb=null;if(o)o(null)};sf.postMessage('uci');setTimeout(()=>{if(!sfReady)useFallback=true},9000)}catch(e){useFallback=true}}
+/* de motor antwoordt niet meer: weg ermee en een verse starten */
+function sfNieuw(){try{sf&&sf.terminate()}catch(e){}sf=null;sfReady=false;sfCb=null;sfSkip=0;initSF()}
 initSF();window.__eng=()=>useFallback?'fb':sfReady?'sf':'loading';
-function engineGo(fen,lv,sm,up){const Z=lvE(lv),L=up&&!sm?(lv<4?LV[+lv+1]:{skill:20,ms:hdL<2?1200:2200,depth:64}):sm?{skill:20,ms:Math.max(150,Z.ms/2),depth:Math.max(5,Z.depth)}:BS&&BS.b.e&&lv<4?BS.b.e:Z;return new Promise(res=>{if(useFallback||!sfReady){setTimeout(()=>res(fallbackGo(fen,L,sm)),30);return}
- if(sfCb){sfSkip++;sf.postMessage('stop')}sfScore=0;sfCb=res;sf.postMessage('setoption name Skill Level value '+L.skill);sf.postMessage('position fen '+fen);const ms=clk.on?Math.round(Math.max(60,Math.min(L.ms,clk[fen.split(' ')[1]]/30))):L.ms;sf.postMessage(`go movetime ${ms} depth ${L.depth}${sm?' searchmoves '+sm.join(' '):''}`);
- setTimeout(()=>{if(sfCb===res){sf.postMessage('stop');setTimeout(()=>{if(sfCb===res){sfCb=null;sfSkip++;res(fallbackGo(fen,L,sm))}},2500)}},ms+2500)})}
+function engineGo(fen,lv,sm,up){const Z=lvE(lv),L=up&&!sm?(lv<4?LV[+lv+1]:{skill:20,ms:hdL<2?1200:2200,depth:64}):sm?{skill:20,ms:Math.max(150,Z.ms/2),depth:Math.max(5,Z.depth)}:BS&&BS.b.e&&lv<4?BS.b.e:Z;return new Promise(klaar=>{/* er komt altijd een geldige zet uit, ook als de motor niets of onzin teruggeeft */const res=r=>{if(r&&/^[a-h][1-8][a-h][1-8]/.test(r.uci))return klaar(r);try{klaar(fallbackGo(fen,L,sm))}catch(e){klaar(null)}};if(useFallback||!sfReady){setTimeout(()=>res(null),30);return}
+ if(sfCb){const o=sfCb;sfSkip++;sf.postMessage('stop');setTimeout(()=>o(null),0)}sfScore=0;sfCb=res;sf.postMessage('setoption name Skill Level value '+L.skill);sf.postMessage('position fen '+fen);const ms=clk.on?Math.round(Math.max(60,Math.min(L.ms,clk[fen.split(' ')[1]]/30))):L.ms;sf.postMessage(`go movetime ${ms} depth ${L.depth}${sm?' searchmoves '+sm.join(' '):''}`);
+ setTimeout(()=>{if(sfCb===res){sf.postMessage('stop');setTimeout(()=>{if(sfCb===res){sfNieuw();res(null)}},1200)}},ms+2500)})}
 /* fallback mini engine */
 function fallbackGo(fen,L,sm){const g2=new Chess(fen);const ev=()=>{let s=0;for(const row of g2.board())for(const p of row)if(p)s+=(p.color==='w'?1:-1)*VAL[p.type];return(g2.turn()==='w'?1:-1)*s};
  const nm=(d,a,b)=>{if(d===0)return ev();const ms=g2.moves({verbose:true});if(!ms.length)return g2.in_check()?-99999-d:0;ms.sort((x,y)=>(y.captured?VAL[y.captured]:0)-(x.captured?VAL[x.captured]:0));let best=-1e9;for(const m of ms){g2.move(m);const v=-nm(d-1,-b,-a);g2.undo();if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best};
@@ -1940,19 +1942,30 @@ async function judgeLocal(fen,mv,by,book,rec){const uci=mv.from+mv.to+(mv.promot
   if(a&&a.u&&(uit||z&&z.u)){const na=uit?u.in_checkmate()?1e4:0:-z.s,vo=Math.max(a.s,na),k=graad(vo,na);goed=a.u===uci||na>=a.s;loss=Math.max(0,winP(vo)-winP(na));acc=accP(loss);if(cls==='great'){if(!goed)cls='excellent'}else if(goed)cls='best';else if(cls!=='miss'||!/inaccuracy|mistake|blunder/.test(k)||!(a.s>=9000||freebie(fen,a.u)))cls=k;if(!goed){bu=a.u;mi=na<9000?mtIn(a.s):0}}else if(cls!=='great')cls='good'}
  return{uci:bu,bestUci:bu,bestSan:goed?null:sanOf(bu),mateIn:mi<4?mi:0,cls,epLoss:loss,loss,accuracy:cls==='book'?100:acc,missedBrilliant:false,local:true}}
 const U4=m=>m.from+m.to+(m.promotion||'');
-function judge(fen,mv,by){const rec=!!mv.captured&&!!lastUci&&lastUci.slice(2,4)===mv.to,book=!!openingNow()&&g.history().length<=24,own=()=>judgeLocal(fen,mv,by,book,rec);if(apiDown>=2)return own();
+function judge(fen,mv,by){try{return judge0(fen,mv,by).catch(e=>{console.error(e);return null})}catch(e){console.error(e);return Promise.resolve(null)}}
+function judge0(fen,mv,by){const rec=!!mv.captured&&!!lastUci&&lastUci.slice(2,4)===mv.to,book=!!openingNow()&&g.history().length<=24,own=()=>judgeLocal(fen,mv,by,book,rec).catch(e=>{console.error(e);return null});if(apiDown>=2)return own();
  const srv=api('/api/classify',{fen,uci:mv.from+mv.to+(mv.promotion||''),book,oppLoss:lastLoss,prevUci:lastUci,gameId:gid,ply:g.history().length-1,by});
  /* antwoordt de server niet vlot, dan kijkt King K.O. zelf; wie het eerst klaar is telt */
  return new Promise(res=>{let own1=null;const T=setTimeout(()=>{own1=own();own1.then(r=>r&&res(r))},900);srv.then(r=>{clearTimeout(T);if(r)res(r);else(own1||own()).then(res)})})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const accOf=a=>{if(!a.length)return null;const m=a.reduce((s,x)=>s+x,0)/a.length,h=a.length/a.reduce((s,x)=>s+1/Math.max(1,x),0);return(m+h)/2};
-async function playerMove(m){if(busy||over)return;if(!m.ok5&&stWarn(m))return;finOff();busy=true;arwOff();evAt[hist.length]=evW;const N=gNo;const before=pc==='w'?evW:-evW;const fen0=g.fen();const mv=play(m,'me');if(!mv){busy=false;return}
+/* ---------- VANGNET: wat er ook misgaat, King K.O. zet altijd ---------- */
+/* btN = het nummer van zijn beurt. Neemt het vangnet een beurt over, dan gaat het nummer omhoog en stopt de oude */
+let btN=0,btW=0;
+function koWacht(N){const T=++btN,H=hist.length,t0=performance.now();let q=t0;clearInterval(btW);const w=btW=setInterval(()=>{if(T!==btN||N!==gNo||over||hist.length!==H||g.turn()===pc){clearInterval(w);return}const n=performance.now();if(document.hidden||stShown()&&n-t0<45000){q=n;return}if(n-q<14000)return;clearInterval(w);koRed(N,new Error('King K.O. bleef hangen'))},500);return T}
+function koRed(N,e){console.error(e);if(N!==gNo||over)return;if(g.turn()===pc)koKlaar();else botFirst()}
+/* zijn zet staat op het bord, maar de afronding ging mis: bord tekenen, kijken of het uit is en jou laten zetten */
+function koKlaar(){busy=false;for(const f of[render,hud,()=>{if(!end())svGame()}])try{f()}catch(e){console.error(e)}}
+/* speelt de zet van de motor; kan die niet meer (het bord is intussen veranderd), dan een andere goede zet */
+function koZet(res){const u=res&&res.uci||'';let mv=u.length>3?play({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]},'bot'):null;if(!mv){let f=null;try{f=fallbackGo(g.fen(),{depth:2})}catch(e){}const L=g.moves({verbose:true}),m=f&&L.find(x=>x.from+x.to===f.uci.slice(0,4))||L[Math.random()*L.length|0];if(m)mv=play({from:m.from,to:m.to,promotion:m.promotion},'bot')}return mv}
+function playerMove(m){const N=gNo;return playerMove0(m).catch(e=>koRed(N,e))}
+async function playerMove0(m){if(busy||over)return;if(!m.ok5&&stWarn(m))return;finOff();busy=true;arwOff();evAt[hist.length]=evW;const N=gNo;const before=pc==='w'?evW:-evW;const fen0=g.fen();const mv=play(m,'me');if(!mv){busy=false;return}
  await Promise.race([pendingBot,sleep(1500)]);if(N!==gNo)return;const jp=judge(fen0,mv,'me');lastUci=U4(mv);
- const sac=isSac(mv);if(sac){sacs++;sacAt=hist.length}comment(mv,'me');if(end()){jp.then(r=>{if(r)myMoves.push(r)});return}svGame(1);
- const tg=$('#tag').textContent.split(' · ')[0];$('#tag').textContent=BSN()+' IS THINKING...';if(CNR)CNR.think(1);const t0=performance.now();const [res,rv]=await Promise.all([engineGo(g.fen(),ST.lv,null,EVS&&EVS.rage?1:0).then(r=>botLoot(r).catch(e=>{console.error(e);return r})),Promise.race([jp,sleep(3200).then(()=>null)])]);if(N!==gNo)return;
- evW=g.turn()==='w'?res.score:-res.score;const after=pc==='w'?evW:-evW;try{evJudge(mv,rv,before,after)}catch(e){console.error(e)}worstEv=Math.min(worstEv,after);if(worstEv<=-300&&after>=50&&!fired.cb){fired.cb=1;callout('COMEBACK!','low','comeback',undefined,82,()=>setScene('inferno',8000))}let wait=Math.max(0,520-(performance.now()-t0));
+ const sac=isSac(mv);if(sac){sacs++;sacAt=hist.length}comment(mv,'me');if(end()){jp.then(r=>{if(r)myMoves.push(r)});return}const T=koWacht(N);svGame(1);
+ const tg=$('#tag').textContent.split(' · ')[0];$('#tag').textContent=BSN()+' IS THINKING...';if(CNR)CNR.think(1);const t0=performance.now();const [res,rv]=await Promise.all([engineGo(g.fen(),ST.lv,null,EVS&&EVS.rage?1:0).then(r=>botLoot(r).catch(e=>{console.error(e);return r})),Promise.race([jp,sleep(3200).then(()=>null)])]);if(N!==gNo||T!==btN)return;
+ if(res)evW=g.turn()==='w'?res.score:-res.score;const after=pc==='w'?evW:-evW;try{evJudge(mv,rv,before,after)}catch(e){console.error(e)}worstEv=Math.min(worstEv,after);if(worstEv<=-300&&after>=50&&!fired.cb){fired.cb=1;callout('COMEBACK!','low','comeback',undefined,82,()=>setScene('inferno',8000))}let wait=Math.max(0,520-(performance.now()-t0));
  if(rv){rv.at=hist.length;myMoves.push(rv);lastLoss=rv.epLoss;const c=rv.cls,bs=rv.bestSan,mt=bs&&rv.mateIn?`${sanTx(bs)} WAS MATE${rv.mateIn>1?' IN '+rv.mateIn:''}`:'';
-  if(c==='brilliant'){brills++;last.badge='!!';render();dropSlot();await brilliant(mv);if(N!==gNo)return;wait=200}
+  if(c==='brilliant'){brills++;last.badge='!!';render();dropSlot();await brilliant(mv);if(N!==gNo||T!==btN)return;wait=200}
   else if(c==='great'){last.badge='!';render();callout('GREAT MOVE!','grn','Great move!');dlg(`${tg} · GREAT`,'THE ONLY MOVE THAT '+(after>=250?'WINS':'HOLDS'))}
   else if(c==='blunder'){last.badge='??';render();/* de schreeuw hooguit eens in de acht zetten; het woord en het teken komen altijd */if(!(hist.length-fired.blA<16)){fired.blA=hist.length;callout('BLUNDER??','red','Blunder!')}SFX.bad();dlg(`${tg} · BLUNDER`,bs?mt||`BETTER WAS ${sanTx(bs)}`:rnd(['THAT HURTS','KING K.O. SMELLS BLOOD']),true)}
   else if(c==='miss'){callout('MISSED IT!','red','Missed it!');dlg(`${tg} · MISS`,bs?mt||`${sanTx(bs)} WAS WINNING`:'YOU MISSED YOUR CHANCE',true)}
@@ -1964,7 +1977,7 @@ async function playerMove(m){if(busy||over)return;if(!m.ok5&&stWarn(m))return;fi
  else if(sac){callout('SACRIFICE!','pur','Sacrifice!');last.badge='!';render()}
  else if(after<before-250&&Math.abs(before)<5000){last.badge='??';render();callout('BLUNDER??','red','Blunder!');SFX.bad();dlg(`${tg} · BLUNDER`,rnd(['YOU MISSED YOUR CHANCE','THAT HURTS','KING K.O. SMELLS BLOOD']),true)}
  else if(after>before+200&&Math.abs(after)<5000){callout('GREAT MOVE!','grn','Great move!',undefined,65)}
- closeSlot(mv.slot);hud();setTimeout(async()=>{await csIdle();if(EVS&&EVS.bp){const b=EVS.bp;EVS.bp=null;await Promise.race([b.catch(()=>0),sleep(16000)])}if(pendCut)await Promise.race([pendCut,sleep(40000)]);await stIdle(clk.on?900:2600);if(EVS&&EVS.bomb)await bombHold();if(over||N!==gNo)return;const u=res.uci,mm={from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]};const fenB=g.fen();const mv2=play(mm,'bot');if(mv2){comment(mv2,'bot');if(KOY[res.why]&&!over){evTag('hunt','KING K.O. <b>'+KOY[res.why]+'</b>','#a259ff');clearTimeout(KOY.t);KOY.t=setTimeout(()=>evTagOff('hunt'),3500)}const bj=judge(fenB,mv2,'bot');lastUci=U4(mv2);pendingBot=bj.then(r=>{if(r){lastLoss=r.epLoss;if(r.cls==='brilliant'&&!over)callout('ENGINE SACRIFICE!','pur','The engine sacrifices!')}else if(isSac(mv2)&&!over)callout('ENGINE SACRIFICE!','pur','The engine sacrifices!')}).finally(()=>closeSlot(mv2.slot))}busy=false;hud();if(!end()){svGame();evTurn();setTimeout(()=>{if(N===gNo)try{finMo()}catch(e){console.error(e)}},MOVE_MS)}},wait)}
+ closeSlot(mv.slot);hud();setTimeout(()=>{(async()=>{await csIdle();if(EVS&&EVS.bp){const b=EVS.bp;EVS.bp=null;await Promise.race([b.catch(()=>0),sleep(16000)])}if(pendCut)await Promise.race([pendCut,sleep(40000)]);await stIdle(clk.on?900:2600);if(EVS&&EVS.bomb)await bombHold();if(over||N!==gNo||T!==btN)return;const fenB=g.fen();const mv2=koZet(res);if(mv2){comment(mv2,'bot');if(res&&KOY[res.why]&&!over){evTag('hunt','KING K.O. <b>'+KOY[res.why]+'</b>','#a259ff');clearTimeout(KOY.t);KOY.t=setTimeout(()=>evTagOff('hunt'),3500)}const bj=judge(fenB,mv2,'bot');lastUci=U4(mv2);pendingBot=bj.then(r=>{if(r){lastLoss=r.epLoss;if(r.cls==='brilliant'&&!over)callout('ENGINE SACRIFICE!','pur','The engine sacrifices!')}else if(isSac(mv2)&&!over)callout('ENGINE SACRIFICE!','pur','The engine sacrifices!')}).finally(()=>closeSlot(mv2.slot))}busy=false;hud();if(!end()){svGame();evTurn();setTimeout(()=>{if(N===gNo)try{finMo()}catch(e){console.error(e)}},MOVE_MS)}})().catch(e=>koRed(N,e))},wait)}
 /* ---------- KING K.O. WIL DE BUIT: kist, munt, gestolen buit, gezocht stuk redden, meteoren ontwijken.
    Hij wijkt alleen van zijn beste zet af als dat niet te veel kost (tol, in honderdsten van een pion) ---------- */
 const KOY={hunt:'WANTS IT',save:'SAW IT COMING',block:'BLOCKS YOU',rob:'IS HUNGRY'};
@@ -1982,7 +1995,8 @@ async function botLoot(res){if(!EVS||over||!res||Math.abs(res.score)>50000)retur
  /* jouw opdracht: hij haalt schaak of slaan uit je volgende zet als dat weinig kost */
  const Q=EVS.chal;if(Q){const ok=m=>!after(m).moves({verbose:true}).some(x=>Q.kind==='chk'?/[+#]/.test(x.san):x.captured),bm=all.find(m=>U(m)===res.uci);if(bm&&!ok(bm)){const r=await go(all.filter(ok),150,'block');if(r)return r}}
  return res}
-async function botFirst(){busy=true;const N=gNo,res=await engineGo(g.fen(),ST.lv);if(N!==gNo)return;evW=g.turn()==='w'?res.score:-res.score;const u=res.uci;const fenB=g.fen();const mv=play({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]},'bot');if(mv){comment(mv,'bot');pendingBot=judge(fenB,mv,'bot').then(r=>{if(r)lastLoss=r.epLoss}).finally(()=>closeSlot(mv.slot));lastUci=U4(mv)}busy=false;hud();if(!end()){svGame();if(hist.length>2){evTurn();setTimeout(()=>{if(N===gNo)try{finMo()}catch(e){console.error(e)}},MOVE_MS)}}}
+function botFirst(){const N=gNo;return botFirst0().catch(e=>{console.error(e);if(N===gNo&&!over)koKlaar()})}
+async function botFirst0(){busy=true;const N=gNo,T=++btN,res=await engineGo(g.fen(),ST.lv);if(N!==gNo||T!==btN)return;if(res)evW=g.turn()==='w'?res.score:-res.score;const fenB=g.fen(),mv=koZet(res);if(mv){comment(mv,'bot');pendingBot=judge(fenB,mv,'bot').then(r=>{if(r)lastLoss=r.epLoss}).finally(()=>closeSlot(mv.slot));lastUci=U4(mv)}busy=false;hud();if(!end()){svGame();if(hist.length>2){evTurn();setTimeout(()=>{if(N===gNo)try{finMo()}catch(e){console.error(e)}},MOVE_MS)}}}
 /* BRILLIANT: opladen, imploderen, knal, en dan slaat het stuk door het scherm heen op het bord. Tikken slaat over. */
 function brGlyph(q,fs,A){const m=document.createElement('canvas'),x=m.getContext('2d'),f=`italic ${fs}px "Russo One",Impact,sans-serif`,p=Math.ceil(fs*.22)+3;x.font=f;const ex=q==='!',w=ex?fs*.42:x.measureText(q).width;m.width=Math.ceil(w+p*2);m.height=Math.ceil(fs*1.25+p);x.font=f;x.textBaseline='alphabetic';x.lineJoin='round';const y=fs*.95+2,d=Math.max(2,Math.round(fs*.09));
  /* eigen uitroepteken: de punt blijft los van de streep */
@@ -2147,7 +2161,7 @@ function playCut(steps,done){if(cutOn)return;cutOn=true;bzOff();const C=$('#cut'
  L.className='por l';R.className='por r';box.className='box';card.className='card';C.classList.add('on');requestAnimationFrame(()=>C.classList.add('in'));
  musDuck(true);let i=-1,typ=null,auto=null,typing=false;
  let klaar=false;const fin=()=>{if(klaar)return;klaar=true;tapHint(0);clearInterval(typ);clearTimeout(auto);C.classList.remove('in');box.classList.remove('show');card.classList.remove('show');L.classList.remove('show');R.classList.remove('show');setTimeout(()=>{C.classList.remove('on');cutOn=false;cutRoom(false);musDuck(false);done&&done()},420)};
- const next=()=>{clearInterval(typ);clearTimeout(auto);
+ const next=()=>{try{next0()}catch(e){console.error(e);fin()}},next0=()=>{clearInterval(typ);clearTimeout(auto);
   if(typing){typing=false;$('#cutTx').textContent=steps[i].text;L.classList.remove('talk');R.classList.remove('talk');auto=setTimeout(next,1700);return}
   i++;if(i>=steps.length)return fin();const st=steps[i];
   if(st.card){box.classList.remove('show');L.classList.remove('show');R.classList.remove('show');card.className='card show'+(st.red?' red':'');{let A=$('#cutA');if(!A){A=document.createElement('div');A.id='cutA';card.prepend(A)}A.className=st.art?'on':'';A.innerHTML=st.art?cutArt(st.art):''}$('#cutH').textContent=st.card;$('#cutS').textContent=st.sub||'';$('#cutS').style.display=st.sub?'':'none';{const D=$('#cutD'),o=pc==='w'?'b':'w';D.classList.toggle('on',!!st.duel);D.children[0].className=kingPose(pc,0);D.children[1].className=kingPose(o,0)}
@@ -2167,7 +2181,12 @@ function cutLater(fn,keep){ruMark();const E=EVS,n0=hist.length,h0=hist[n0-1];con
 
 /* ---------- AANVALSSCENES: zijaanzicht in vechtspelstijl (aanval per stuk, canvasbord 26), max 3 per partij ---------- */
 let csN=0,csOn=false,csWaiters=[];
-const csIdle=()=>csOn?new Promise(r=>csWaiters.push(r)):Promise.resolve();
+const csIdle=()=>csOn?Promise.race([new Promise(r=>csWaiters.push(r)),sleep(20000)]):Promise.resolve();
+/* csT = het laatste getekende beeld, csMax = dan hoort het klaar te zijn, csEnd = het filmpje netjes stoppen.
+   Staat het beeld vier tellen stil, of loopt het op een druk apparaat veel te traag, dan stopt het */
+let csT=0,csMax=0,csEnd=null;
+function csLos(){csOn=false;cutOn=false;$('#cs').classList.remove('on');const w=csWaiters;csWaiters=[];w.forEach(f=>f())}
+setInterval(()=>{if(!csOn)return;if(document.hidden){const n=performance.now();csMax+=Math.min(1500,n-csH);csH=csT=n;return}csH=performance.now();if(csH-csT>4000||csH>csMax){const f=csEnd;csEnd=null;try{f?f():csLos()}catch(e){console.error(e);csLos()}}},500);let csH=0;
 const CSIMG={};const csImg=k=>{if(!CSIMG[k]){const i=new Image();i.src=PIMG[k];CSIMG[k]=i}return CSIMG[k]};
 /* ---------- AANVAL PER STUK EN FINISHERS ----------
    Een podium voor alle tien: pixelkunst op een laag raster (b), licht op een eigen laag (e) met gloed, een camera, slow motion en
@@ -2240,7 +2259,8 @@ function mateFX(c,out,now){
   [2950,()=>[0,.1].forEach((at,i)=>T(210+i*70,.14,.3,{y:'sine',to:62,at}))],
   [3060,()=>{N(.75,.42,{f:300,to:3800,a:.02});T(130,.7,.36,{y:'sine',to:34});N(.6,.13,{y:'highpass',f:3000,at:.15,a:.1})}],
   [3380,()=>{rep(12,.055,at=>N(.02,.2,{y:'bandpass',f:2400+R()*2600,q:5,at:at+R()*.03}));T(200,.4,.14,{y:'triangle',to:120,at:.55});clang(3.1,.035,.7,.62)}]]}}
-function playCS(o,done){if(csOn||CALM()){done&&done();return}csOn=true;cutOn=true;csN++;bzOff();
+function playCS(o,done){if(csOn||CALM()){done&&done();return}let uit=false;const k=()=>{if(!uit){uit=true;done&&done()}};csT=csH=performance.now();csMax=csT+14000;csEnd=null;try{playCS0(o,k)}catch(e){console.error(e);csLos();k()}}
+function playCS0(o,done){csOn=true;cutOn=true;csN++;bzOff();
  const K=o.mate||finKind(o)||(o.ep?'ice':o.ko?'storm':CS_KIND[o.att.t]||'bolt'),[bgK,name,ac1]=CS_CFG[K];
  const cv=$('#cs'),dpr=Math.min(2,devicePixelRatio||1),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),c=cv.getContext('2d');cv.classList.add('on');
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2615,10 +2635,11 @@ function playCS(o,done){if(csOn||CALM()){done&&done();return}csOn=true;cutOn=tru
   each(h=>{c.fillStyle=c.strokeStyle='#05010c';c.lineWidth=base*.2;c.strokeText(h,d*1.5,d*2.6);c.strokeText(h,0,0)});for(let i=3;i>0;i--)each(h=>{c.fillStyle=C_[3];c.fillText(h,d*i*.55,d*i*.9)});
   const g=c.createLinearGradient(0,-base*.42,0,base*.42);g.addColorStop(0,C_[0]);g.addColorStop(.46,C_[1]);g.addColorStop(.48,C_[2]);g.addColorStop(1,C_[1]);each(h=>{c.lineWidth=base*.045;c.strokeStyle='#fff';c.strokeText(h,0,0);c.fillStyle=g;c.fillText(h,0,0)});
   c.restore()};
- const finish=()=>{if(done_)return;done_=true;if(FX)try{FX.g.gain.setTargetAtTime(0,FX.c.currentTime,.05)}catch(e){}cv.classList.remove('on');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);cv.onclick=null;csOn=false;cutOn=false;const w=csWaiters;csWaiters=[];w.forEach(f=>f());tapHint(0);done&&done()};
+ const finish=()=>{if(done_)return;done_=true;csEnd=null;if(FX)try{FX.g.gain.setTargetAtTime(0,FX.c.currentTime,.05)}catch(e){}cv.onclick=null;try{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H)}catch(e){}csLos();tapHint(0);done&&done()};csEnd=finish;csMax=performance.now()+(DUR+INTRO)/SPD*1.3+2500;
  cv.onclick=tap2(()=>finish());
  let RT=0;T=-INTRO;A.txt.push({s:name,c:{'#ffe066':'y','#7ff6ff':'b','#ff9a3a':'y','#cfe0ff':'b','#e070ff':'p','#ff7a1a':'r','#8fe9ff':'b','#ffc42e':'y','#9ff0ff':'b','#ff5a2a':'r','#2ae0d0':'b','#8affb0':'g','#ff3a8a':'p','#8ad0d8':'b'}[ac1],at:-INTRO+110,hold:INTRO-130,y:LH>LW?.53:.68,sz:1});
- function frame(now){if(done_)return;const real=Math.max(0,Math.min(50,now-last));last=now;RT+=real;let dt=real;if(A.hs>0){A.hs-=real;dt=0}else if(A.slow>0){A.slow-=real;dt=real*.35}T+=dt*SPD;if(T>=DUR){finish();return}
+ const frame=now=>{csT=performance.now();try{frame0(now)}catch(e){console.error(e);finish()}};
+ function frame0(now){if(done_)return;const real=Math.max(0,Math.min(50,now-last));last=now;RT+=real;let dt=real;if(A.hs>0){A.hs-=real;dt=0}else if(A.slow>0){A.slow-=real;dt=real*.35}T+=dt*SPD;if(T>=DUR){finish();return}
   try{b.globalAlpha=e.globalAlpha=1;e.setTransform(1,0,0,1,0,0);e.clearRect(0,0,BWd,BHt);if(A.vi)A.lv=A.vi;A.at=A.vi=null;
    if(T<0){ON('in',()=>snd(SFX.whoosh));AT(T,-INTRO+130,'in2',()=>{A.shake=6;snd(SFX.cap)});intro()}
    else{ON('go',()=>{A.flash=.8});parts(dt);if(FX)FX.s.forEach(([m,f],i)=>AT(T,m,'fx'+i,()=>snd(f)));draw(T);X=b;b.globalAlpha=1;drawP(true);

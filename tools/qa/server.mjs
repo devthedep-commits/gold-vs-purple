@@ -11,6 +11,9 @@ http.createServer((q, s) => {
     const k = u.pathname.slice(5), j = (c, o) => { s.writeHead(c, { 'content-type': 'application/json' }); s.end(JSON.stringify(o)) };
     if (process.env.OFFLINE) return j(503, {});
     q.resume();
+    /* SRV=traag: de beoordeling hapert zoals het live ook kan: soms vlot, soms negen tellen niets en dan een fout */
+    if (k === 'classify' && process.env.SRV) { const r = Math.random(), C = ['best', 'good', 'great', 'brilliant', 'blunder', 'miss', 'mistake', 'inaccuracy'];
+      return r < .2 ? setTimeout(() => j(500, {}), r < .12 ? 9500 : 50) : setTimeout(() => j(200, { cls: C[Math.random() * C.length | 0], epLoss: Math.random() * 30, loss: 5, accuracy: 80, bestSan: 'Nf3', bestUci: 'g1f3', mateIn: 0 }), 80 + Math.random() * (r > .85 ? 4500 : 900)) }
     if (k === 'scores') return j(200, q.method === 'GET' ? { online: true, all: L, today: L.slice(0, 4), clock: L.slice(2, 7) } : { stored: true, id: 'me', score: 12345, rank: 7 });
     if (k === 'daily') return j(200, { online: true, top: N.slice(0, 5).map((name, i) => ({ name, rank: i + 1, ms: 21000 + i * 3400 })), me: null, n: 23 });
     if (k === 'feedback') return j(200, { ok: true });
